@@ -1,0 +1,2077 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NameIt</title>
+    <style>
+      :root {
+        color: #111111;
+        background: #ffffff;
+        --border: #e7e7e7;
+        --muted: #9b9b9b;
+        --text: #111111;
+        --soft: #f7f7f7;
+        --preview-band: #f3f4ff;
+        --progress-backdrop: rgba(17, 24, 39, 0.42);
+        --progress-surface: #ffffff;
+        --progress-border: #e5e7eb;
+        --progress-title: #111827;
+        --progress-text: #4b5563;
+        --progress-muted: #6b7280;
+        --progress-track: #eef2f7;
+        --progress-fill-start: #111111;
+        --progress-fill-end: #4b5563;
+        --progress-success: #047857;
+        --progress-error: #b91c1c;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .app {
+        min-height: 660px;
+        background: #ffffff;
+      }
+
+      .content {
+        min-height: 660px;
+      }
+
+      .header {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        padding: 16px 14px 12px;
+      }
+
+      .section-title {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.3;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      .header p,
+      .checkbox-help {
+        color: #a0a0a0;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .main-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 10px;
+        border: 1px solid #e3e3e3;
+        border-radius: 9px;
+        background: #f4f4f4;
+        padding: 3px;
+      }
+
+      .main-navigation-tab {
+        min-width: 0;
+        min-height: 30px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #777777;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 0 10px;
+        transition:
+          background 180ms ease,
+          box-shadow 180ms ease,
+          color 180ms ease,
+          transform 180ms ease;
+      }
+
+      .main-navigation-tab:hover {
+        color: #333333;
+      }
+
+      .main-navigation-tab[aria-selected="true"] {
+        background: #ffffff;
+        color: #111111;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      }
+
+      .workspace-stack {
+        min-height: 0;
+      }
+
+      .workspace {
+        animation: workspace-fade-in 200ms ease;
+      }
+
+      .workspace[hidden] {
+        display: none;
+      }
+
+      @keyframes workspace-fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .close-button {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border: 1px solid #e4e4e4;
+        border-radius: 7px;
+        background: #f8f8f8;
+        color: #b4b4b4;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .documentation-workspace {
+        display: grid;
+      }
+
+      .preview-section {
+        display: grid;
+        gap: 10px;
+        border-top: 1px solid #edeef8;
+        border-bottom: 1px solid #e4e5f1;
+        background: var(--preview-band);
+        padding: 14px;
+      }
+
+      .preview-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preview-shell {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        min-height: 132px;
+        overflow: hidden;
+        border: 1px solid #dfdfeb;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 12px;
+      }
+
+      .preview-shell--empty {
+        grid-template-columns: 1fr;
+        min-height: 150px;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .preview-grid {
+        display: contents;
+      }
+
+      .preview-card {
+        display: grid;
+        align-self: start;
+        justify-items: center;
+        align-content: center;
+        width: 96px;
+        min-height: 88px;
+        border: 1px solid #eeeeee;
+        border-radius: 9px;
+        background: #fafafa;
+        padding: 10px 8px;
+      }
+
+      .preview-card-header {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+      }
+
+      .preview-icon,
+      .preview-icon-svg {
+        display: block;
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+      }
+
+      .preview-icon-svg {
+        overflow: visible;
+      }
+
+      .preview-icon-mask {
+        background: var(--preview-icon-color, #111111);
+        mask: var(--preview-icon-url) center / contain no-repeat;
+        -webkit-mask: var(--preview-icon-url) center / contain no-repeat;
+      }
+
+      .preview-icon-placeholder {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 6px;
+        background: #eeeeee;
+        color: #777777;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .preview-icon[hidden] {
+        display: none;
+      }
+
+      .preview-icon-name {
+        display: none;
+      }
+
+      .preview-label {
+        max-width: 80px;
+        overflow: hidden;
+        color: #676767;
+        line-height: 1.15;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .preview-empty,
+      .selected-icons-empty {
+        color: #9b9b9b;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .preview-empty-state {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        max-width: 240px;
+        text-align: center;
+      }
+
+      .preview-empty-illustration {
+        width: 44px;
+        height: 44px;
+        color: #a4a8bd;
+      }
+
+      .preview-empty-title {
+        color: #555b6f;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .preview-empty-copy {
+        color: #9aa0b4;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .preview-loading-state,
+      .preview-error-state {
+        display: grid;
+        width: 96px;
+        min-height: 88px;
+        place-items: center;
+        gap: 8px;
+        border: 1px solid #eeeeee;
+        border-radius: 9px;
+        background: #fafafa;
+        padding: 10px 8px;
+        text-align: center;
+      }
+
+      .preview-loading-spinner {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #d7daf0;
+        border-top-color: #5b61d6;
+        border-radius: 999px;
+        animation: preview-spin 0.8s linear infinite;
+      }
+
+      .preview-loading-copy,
+      .preview-error-copy {
+        margin: 0;
+        color: #74788f;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .preview-error-title {
+        margin: 0;
+        color: #9f2a2a;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .preview-error-copy {
+        color: #9b6670;
+        font-weight: 600;
+      }
+
+      @keyframes preview-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .selected-summary {
+        flex: 0 0 auto;
+        border: 1px solid #dfdfeb;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #74788f;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.2;
+        padding: 5px 8px;
+        white-space: nowrap;
+      }
+
+      .selected-icons-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-self: stretch;
+        gap: 6px;
+        min-width: 0;
+        padding: 0;
+      }
+
+      .selected-icon-chip {
+        flex: 0 1 auto;
+        max-width: 112px;
+        overflow: hidden;
+        border: 1px solid #e3e4ea;
+        border-radius: 8px;
+        background: #f7f7f8;
+        color: #686d7e;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: 6px 8px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .selected-icon-chip--remaining {
+        background: #ffffff;
+        color: #878ca0;
+        font-weight: 800;
+      }
+
+      .settings-section {
+        display: grid;
+        gap: 14px;
+        padding: 28px 14px 8px;
+      }
+
+      .settings-card {
+        display: grid;
+        gap: 14px;
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 24px;
+      }
+
+      label,
+      .control-label {
+        color: #777777;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .stepper {
+        display: grid;
+        grid-template-columns: 24px minmax(28px, 1fr) 24px;
+        align-items: center;
+        width: 78px;
+        overflow: hidden;
+        border: 1px solid #e4e4e4;
+        border-radius: 6px;
+        background: #f8f8f8;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .stepper-button {
+        display: grid;
+        min-height: 26px;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        color: #8d8d8d;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 0;
+      }
+
+      .stepper-button:hover {
+        background: #eeeeee;
+      }
+
+      .stepper-button:disabled {
+        color: #c8c8c8;
+        cursor: not-allowed;
+      }
+
+      .stepper-value {
+        display: grid;
+        min-height: 26px;
+        place-items: center;
+        border-right: 1px solid #e4e4e4;
+        border-left: 1px solid #e4e4e4;
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .stepper-input {
+        width: 100%;
+        min-width: 0;
+        border-top: 0;
+        border-bottom: 0;
+        background: transparent;
+        line-height: 1;
+        outline: 0;
+        padding: 0 2px;
+        text-align: center;
+      }
+
+      .stepper-input:focus {
+        background: #ffffff;
+      }
+
+      .stroke-stepper {
+        grid-template-columns: 24px minmax(30px, 1fr) 24px;
+        width: 78px;
+      }
+
+      .divider {
+        height: 1px;
+        background: #e9e9e9;
+      }
+
+      .color-control {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 30px;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        background: #f8f8f8;
+        padding: 5px 8px;
+      }
+
+      .color-input {
+        width: 16px;
+        height: 16px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .color-input::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      .color-input::-webkit-color-swatch {
+        border: 0;
+        border-radius: 4px;
+      }
+
+      .color-value {
+        color: #6f6f6f;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+        text-transform: lowercase;
+      }
+
+      .organization-control {
+        display: grid;
+        gap: 8px;
+      }
+
+      .smart-stroke-analysis-summary {
+        display: grid;
+        gap: 8px;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        background: #fafafa;
+        padding: 10px 12px;
+      }
+
+      .smart-stroke-analysis-summary[hidden] {
+        display: none;
+      }
+
+      .smart-stroke-analysis-title {
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .smart-stroke-analysis-count,
+      .smart-stroke-analysis-label {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .smart-stroke-recommendations {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .smart-stroke-recommendations li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #333333;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .checkbox-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 9px;
+        align-items: start;
+      }
+
+      .checkbox-row input {
+        width: 15px;
+        height: 15px;
+        margin: 1px 0 0;
+        accent-color: #111111;
+      }
+
+      .checkbox-text {
+        display: grid;
+        gap: 2px;
+      }
+
+      .checkbox-title {
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .beta-badge {
+        align-self: start;
+        border-radius: 4px;
+        background: #efefef;
+        color: #a0a0a0;
+        font-size: 8px;
+        font-weight: 800;
+        line-height: 1;
+        padding: 4px 6px;
+      }
+
+      .actions {
+        display: grid;
+        gap: 8px;
+        background: #ffffff;
+        padding: 10px 14px 14px;
+      }
+
+      .primary-button {
+        width: 100%;
+        min-height: 39px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0 14px;
+      }
+
+      .primary-button {
+        border: 0;
+        background: #111111;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+
+      .primary-button:hover {
+        background: #242424;
+      }
+
+      .primary-button:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+
+      .curate-icons-workspace {
+        display: grid;
+        min-height: 430px;
+        align-items: start;
+        justify-items: center;
+        padding: 22px 14px 18px;
+      }
+
+      .curate-icons-card {
+        display: grid;
+        justify-items: stretch;
+        gap: 12px;
+        width: 100%;
+        max-width: 292px;
+        border: 1px solid #e7e7e7;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 100%);
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        padding: 18px;
+        text-align: left;
+      }
+
+      .curate-icons-master-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+      }
+
+      .curate-icons-illustration {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid #e3e3e3;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #333333;
+        box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+      }
+
+      .curate-icons-illustration svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .curate-icons-title {
+        color: #111111;
+        font-size: 15px;
+        font-weight: 850;
+        line-height: 1.2;
+      }
+
+      .curate-icons-master-name {
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+      }
+
+      .curate-icons-master-count {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 750;
+        line-height: 1.3;
+      }
+
+      .curate-icons-divider {
+        height: 1px;
+        background: #e7e7e7;
+      }
+
+      .curate-icons-search {
+        width: 100%;
+        min-height: 34px;
+        border: 1px solid #e1e1e1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #333333;
+        font-size: 12px;
+        font-weight: 650;
+        outline: 0;
+        padding: 0 10px;
+      }
+
+      .curate-icons-search::placeholder {
+        color: #9a9a9a;
+      }
+
+      .curate-icons-description {
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .curate-icons-empty {
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .curate-icons-summary {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .curate-icons-summary[hidden],
+      .curate-icons-categories[hidden],
+      .library-settings-section[hidden],
+      .curate-icons-empty[hidden] {
+        display: none;
+      }
+
+      .curate-icons-summary-label,
+      .curate-icons-categories-title {
+        color: #888888;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .curate-icons-frame-name {
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+      }
+
+      .curate-icons-count {
+        color: #555555;
+        font-size: 12px;
+        font-weight: 750;
+        line-height: 1.3;
+      }
+
+      .curate-icons-categories {
+        display: grid;
+        gap: 9px;
+        width: 100%;
+        padding-top: 3px;
+        text-align: left;
+      }
+
+      .curate-icons-category-list {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .curate-icons-category {
+        display: grid;
+        gap: 6px;
+      }
+
+      .curate-icons-category-summary {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 7px;
+        color: #333333;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 850;
+        line-height: 1.25;
+        list-style: none;
+      }
+
+      .curate-icons-category-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .curate-icons-category-toggle {
+        color: #555555;
+        font-size: 10px;
+        transform: rotate(-90deg);
+        transition: transform 160ms ease;
+      }
+
+      .curate-icons-category[open] .curate-icons-category-toggle {
+        transform: rotate(0deg);
+      }
+
+      .curate-icons-category-count {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .curate-icons-checkbox {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: #111111;
+      }
+
+      .curate-icons-name-list {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        padding: 2px 0 0 26px;
+      }
+
+      .curate-icons-name-item {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 7px;
+        min-height: 20px;
+        color: #555555;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .curate-icons-name-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .curate-icons-status {
+        border-radius: 999px;
+        background: #f0f0f0;
+        color: #444444;
+        font-size: 11px;
+        font-weight: 850;
+        line-height: 1.2;
+        padding: 8px 11px;
+      }
+
+      .curate-icons-status[data-status="success"] {
+        background: #ecfdf5;
+        color: #047857;
+      }
+
+      .curate-icons-status[data-status="error"] {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+
+      .curate-icons-primary {
+        margin-top: 4px;
+      }
+
+      .status-message {
+        min-height: 16px;
+        color: #6b7280;
+        font-size: 11px;
+        line-height: 1.4;
+        text-align: center;
+      }
+
+      .status-message[data-status="success"] {
+        color: #047857;
+      }
+
+      .status-message[data-status="error"] {
+        color: #b91c1c;
+      }
+
+      .main-navigation {
+        gap: 2px;
+        margin-top: 6px;
+        border-color: #dedede;
+        border-radius: 8px;
+        background: #f4f4f4;
+        padding: 3px;
+      }
+
+      .main-navigation-tab {
+        min-height: 32px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .curate-icons-workspace {
+        min-height: 0;
+        padding: 0 16px 0;
+      }
+
+      .curate-icons-card {
+        width: 100%;
+        max-width: none;
+        gap: 12px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .curate-icons-master-card {
+        display: grid;
+        gap: 12px;
+        border: 1px solid #dddddd;
+        border-radius: 9px;
+        background: #f5f5f5;
+        padding: 13px;
+      }
+
+      .curate-icons-title {
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.2;
+      }
+
+      .curate-icons-empty {
+        color: #777777;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .curate-icons-summary {
+        gap: 12px;
+      }
+
+      .curate-icons-master-header {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .curate-icons-illustration {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #333333;
+        box-shadow: none;
+      }
+
+      .curate-icons-illustration svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .curate-icons-master-copy {
+        min-width: 0;
+      }
+
+      .curate-icons-master-name {
+        overflow: hidden;
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .curate-icons-master-count {
+        color: #8a8a8a;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .curate-icons-master-arrow {
+        color: #a4a4a4;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .curate-icons-search-wrap {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        border: 1px solid #dedede;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #9b9b9b;
+        padding: 0 10px;
+      }
+
+      .curate-icons-search-wrap svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .curate-icons-search {
+        min-height: 32px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+      }
+
+      .curate-icons-categories {
+        gap: 10px;
+        padding-top: 0;
+      }
+
+      .curate-icons-categories-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 30px;
+      }
+
+      .curate-icons-categories-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .curate-icons-categories-icon {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border-radius: 5px;
+        background: #111111;
+        color: #ffffff;
+        flex: 0 0 auto;
+      }
+
+      .curate-icons-categories-icon svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .curate-icons-categories-title {
+        overflow: hidden;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 850;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+      }
+
+      .curate-icons-category-total {
+        display: inline-grid;
+        min-width: 24px;
+        height: 18px;
+        place-items: center;
+        border-radius: 999px;
+        background: #111111;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 850;
+        line-height: 1;
+        padding: 0 7px;
+      }
+
+      .curate-icons-category-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 0 0 auto;
+      }
+
+      .curate-icons-category-actions button {
+        border: 0;
+        background: transparent;
+        color: #9a9a9a;
+        cursor: pointer;
+        font-size: 10px;
+        font-weight: 750;
+        padding: 0;
+      }
+
+      .curate-icons-category-actions button:hover,
+      .curate-icons-category-actions button[aria-pressed="true"] {
+        color: #2563eb;
+      }
+
+      .curate-icons-collapse-button {
+        display: grid !important;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid #dddddd !important;
+        border-radius: 6px;
+        background: #ffffff !important;
+      }
+
+      .curate-icons-collapse-button span,
+      .curate-icons-category-toggle {
+        display: grid;
+        width: 22px;
+        height: 22px;
+        place-items: center;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #777777;
+        transform: none !important;
+      }
+
+      .curate-icons-collapse-button span::before,
+      .curate-icons-category-toggle::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-right: 1.7px solid currentColor;
+        border-bottom: 1.7px solid currentColor;
+        transform: translateY(-1px) rotate(45deg);
+      }
+
+      .curate-icons-collapse-button[aria-expanded="true"] span::before,
+      .curate-icons-category[open] .curate-icons-category-toggle::before {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .curate-icons-category-list {
+        gap: 8px;
+      }
+
+      .curate-icons-category {
+        gap: 6px;
+      }
+
+      .curate-icons-category-summary {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        min-height: 38px;
+        gap: 10px;
+        border-radius: 8px;
+        background: #f3f3f3;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 850;
+        padding: 0 10px;
+      }
+
+      .curate-icons-category-summary:hover {
+        background: #eeeeee;
+      }
+
+      .curate-icons-category-count {
+        display: inline-grid;
+        min-width: 24px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid #dddddd;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #9a9a9a;
+        font-size: 11px;
+        font-weight: 750;
+        padding: 0 7px;
+      }
+
+      .curate-icons-checkbox {
+        position: relative;
+        width: 14px;
+        height: 14px;
+        appearance: none;
+        border: 1px solid #111111;
+        border-radius: 3px;
+        background: #111111;
+        accent-color: #111111;
+      }
+
+      .curate-icons-checkbox::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 4px;
+        width: 4px;
+        height: 7px;
+        border-right: 1.5px solid #ffffff;
+        border-bottom: 1.5px solid #ffffff;
+        opacity: 0;
+        transform: rotate(45deg);
+      }
+
+      .curate-icons-checkbox:checked::after {
+        opacity: 1;
+      }
+
+      .curate-icons-checkbox:not(:checked) {
+        background: #ffffff;
+        border-color: #cfcfcf;
+      }
+
+      .curate-icons-name-list {
+        gap: 6px;
+        padding: 2px 0 0 46px;
+      }
+
+      .curate-icons-name-item {
+        min-height: 28px;
+        border-radius: 7px;
+        background: #fafafa;
+        padding: 0 8px;
+      }
+
+      .curate-icons-footer {
+        display: grid;
+        gap: 11px;
+        border-top: 1px solid #e9e9e9;
+        margin: 2px -16px 0;
+        padding: 13px 16px 14px;
+      }
+
+      .curate-icons-status {
+        border-radius: 0;
+        background: transparent;
+        color: #333333;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0;
+        text-align: left;
+      }
+
+      .curate-icons-status[data-status="success"] {
+        background: transparent;
+      }
+
+      .curate-icons-status[data-status="error"] {
+        background: transparent;
+      }
+
+      .curate-icons-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-top: 0;
+      }
+
+      .generate-library-icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+      }
+      .header {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        padding: 16px 14px 12px;
+      }
+
+      .header p:not(.eyebrow) {
+        color: #a0a0a0;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .close-button {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border: 1px solid #e4e4e4;
+        border-radius: 7px;
+        background: #f8f8f8;
+        color: #b4b4b4;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .close-button:hover {
+        background: #eeeeee;
+        color: #777777;
+      }
+
+      .curate-icons-category-list[hidden] {
+        display: none;
+      }
+
+      .library-settings-section {
+        padding: 8px 0 0;
+      }
+
+      .library-settings-section .settings-card {
+        gap: 14px;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .progress-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: var(--progress-backdrop);
+        backdrop-filter: blur(6px);
+      }
+
+      .progress-overlay[hidden] {
+        display: none;
+      }
+
+      .progress-dialog {
+        display: grid;
+        gap: 16px;
+        width: min(300px, 100%);
+        border: 1px solid var(--progress-border);
+        border-radius: 14px;
+        background: var(--progress-surface);
+        box-shadow: 0 22px 56px rgba(15, 23, 42, 0.24);
+        padding: 20px;
+      }
+
+      .progress-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .progress-title {
+        color: var(--progress-title);
+        font-size: 16px;
+        font-weight: 750;
+        line-height: 1.35;
+      }
+
+      .progress-close-button {
+        display: grid;
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid var(--progress-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--progress-text);
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .progress-close-button:hover {
+        background: rgba(148, 163, 184, 0.14);
+      }
+
+      .progress-close-button[hidden] {
+        display: none;
+      }
+
+      .progress-meta {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .progress-counter,
+      .progress-percent,
+      .progress-status {
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .progress-counter {
+        color: var(--progress-text);
+        font-weight: 650;
+      }
+
+      .progress-percent {
+        color: var(--progress-title);
+        font-weight: 750;
+        text-align: right;
+      }
+
+      .progress-track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--progress-track);
+      }
+
+      .progress-fill {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(
+          90deg,
+          var(--progress-fill-start),
+          var(--progress-fill-end)
+        );
+        transition: width 180ms ease;
+      }
+
+      .progress-status {
+        min-height: 18px;
+        color: var(--progress-muted);
+      }
+
+      .progress-overlay[data-state="success"] .progress-title,
+      .progress-overlay[data-state="success"] .progress-status,
+      .progress-overlay[data-state="success"] .progress-percent {
+        color: var(--progress-success);
+      }
+
+      .progress-overlay[data-state="success"] .progress-fill {
+        background: var(--progress-success);
+      }
+
+      .progress-overlay[data-state="error"] .progress-title,
+      .progress-overlay[data-state="error"] .progress-status {
+        color: var(--progress-error);
+      }
+
+      .progress-overlay[data-state="error"] .progress-fill {
+        background: var(--progress-error);
+      }
+    </style>
+    <script type="module">
+function e({icons:e,selectedIconIds:t,onIconToggle:n}){let r=document.createElement(`div`);r.className=`curate-icons-name-list`;for(let i of e){let e=document.createElement(`label`);e.className=`curate-icons-name-item`;let a=document.createElement(`input`);a.className=`curate-icons-checkbox`,a.type=`checkbox`,a.checked=t.has(i.id),a.addEventListener(`change`,()=>{n(i,a.checked)});let o=document.createElement(`span`);o.className=`curate-icons-name-text`,o.textContent=i.name,e.appendChild(a),e.appendChild(o),r.appendChild(e)}return r}function t(e,t){return e.icons.length>0&&e.icons.every(e=>t.has(e.id))}function n(e,t){return e.icons.some(e=>t.has(e.id))}function r({category:r,selectedIconIds:i,onCategoryToggle:a,onIconToggle:o,isOpen:s=!1,onOpenChange:c}){let l=document.createElement(`details`);l.className=`curate-icons-category`,l.open=s,l.addEventListener(`toggle`,()=>{c?.(r,l.open)});let u=document.createElement(`summary`);u.className=`curate-icons-category-summary`;let d=document.createElement(`input`);d.className=`curate-icons-checkbox`,d.type=`checkbox`,d.checked=t(r,i),d.indeterminate=n(r,i)&&!t(r,i),d.setAttribute(`aria-label`,`Select ${r.name}`),d.addEventListener(`click`,e=>{e.stopPropagation()}),d.addEventListener(`change`,()=>{a(r,d.checked)});let f=document.createElement(`span`);f.className=`curate-icons-category-toggle`,f.setAttribute(`aria-hidden`,`true`);let p=document.createElement(`span`);p.textContent=r.name;let m=document.createElement(`span`);return m.className=`curate-icons-category-count`,m.textContent=String(r.count),u.appendChild(d),u.appendChild(f),u.appendChild(p),u.appendChild(m),l.appendChild(u),l.appendChild(e({icons:r.icons,selectedIconIds:i,onIconToggle:o})),l}function i(e){return e.trim().toLowerCase()}function a(e,t,n){return e.name.toLowerCase().includes(n)||e.normalizedName.includes(n)||e.primaryCategory.toLowerCase().includes(n)||t.toLowerCase().includes(n)||e.tokens.some(e=>e.includes(n))||e.matchedKeywords.some(e=>e.toLowerCase().includes(n))}function o(e,t){let n=i(t);return n?e.map(e=>{let t=e.icons.filter(t=>a(t,e.name,n));return{...e,count:t.length,icons:t}}).filter(e=>e.icons.length>0):[...e]}var s={fontFamily:`Inter`,fontWeight:600,fontSize:12,textColor:`#676767`,svgIconColor:`#333333`,strokeWidth:2,verticalGap:8,horizontalAlignment:`center`,smartOrganization:!0,smartStrokeOptimization:!1},c={cardSize:112,iconSize:32,labelSize:12,labelWeight:600,verticalGap:8,strokeWidth:2,gridGap:16,categoryGap:40,cornerRadius:12,cardPadding:16,borderWidth:1,iconColor:`#333333`,textColor:`#676767`,borderColor:`#E5E7EB`,cardBackground:`#FFFFFF`},l={cardSize:{min:80,max:160,step:4},iconSize:{min:16,max:64,step:2},labelSize:{min:8,max:32,step:1},labelWeight:{min:100,max:900,step:100},verticalGap:{min:0,max:40,step:1},strokeWidth:{min:.5,max:5,step:.5},gridGap:{min:0,max:40,step:1},categoryGap:{min:0,max:80,step:4},cornerRadius:{min:0,max:32,step:1},cardPadding:{min:0,max:32,step:1},borderWidth:{min:0,max:4,step:.5}},u={min:8,max:32},d={min:100,max:900,step:100},f={min:0,max:40},p={min:.5,max:5,step:.5},m=[{key:`labelSize`,label:`Text Size`},{key:`labelWeight`,label:`Font Weight`},{key:`verticalGap`,label:`Vertical Gap`},{key:`strokeWidth`,label:`Stroke Width`}],ee=[{key:`textColor`,label:`Text Color`},{key:`iconColor`,label:`Icon Color`}],te=document.querySelector(`#close-plugin-button`),ne=document.querySelector(`#generate-documentation-button`),h=Array.from(document.querySelectorAll(`[data-workspace-tab]`)),re={documentation:document.querySelector(`#documentation-workspace`),"curate-icons":document.querySelector(`#curate-icons-workspace`)},ie=document.querySelector(`#curate-icons-empty`),ae=document.querySelector(`#curate-icons-summary`),oe=document.querySelector(`#curate-icons-frame-name`),se=document.querySelector(`#curate-icons-count`),ce=document.querySelector(`#curate-icons-categories`),g=document.querySelector(`#curate-icons-category-list`),le=document.querySelector(`#curate-icons-category-count-badge`),ue=document.querySelector(`#curate-icons-select-all`),de=document.querySelector(`#curate-icons-select-none`),fe=document.querySelector(`#curate-icons-toggle-categories`),pe=document.querySelector(`#curate-icons-search`),me=document.querySelector(`#curate-icons-status`),he=document.querySelector(`#library-settings-section`),_=document.querySelector(`#library-settings-card`),v=document.querySelector(`#generate-library-button`),ge=document.querySelector(`#font-size-decrement`),_e=document.querySelector(`#font-size-increment`),y=document.querySelector(`#font-size-value`),ve=document.querySelector(`#font-weight-decrement`),ye=document.querySelector(`#font-weight-increment`),b=document.querySelector(`#font-weight-value`),be=document.querySelector(`#vertical-gap-decrement`),xe=document.querySelector(`#vertical-gap-increment`),Se=document.querySelector(`#vertical-gap-value`),Ce=document.querySelector(`#stroke-width-decrement`),we=document.querySelector(`#stroke-width-increment`),Te=document.querySelector(`#stroke-width-value`),Ee=document.querySelector(`#text-color-input`),De=document.querySelector(`#text-color-value`),x=document.querySelector(`#svg-icon-color-input`),Oe=document.querySelector(`#svg-icon-color-value`),ke=Array.from(document.querySelectorAll(`[data-smart-stroke-optimization-input]`)),Ae=document.querySelector(`#smart-stroke-analysis-summary`),S=document.querySelector(`#smart-stroke-analysis-count`),C=document.querySelector(`#smart-stroke-analysis-recommendations`),je=document.querySelector(`#selected-summary`),w=document.querySelector(`#preview-grid`),Me=document.querySelector(`.preview-shell`),T=document.querySelector(`#selected-icons-list`),E=document.querySelector(`#status-message`),D=document.querySelector(`#progress-overlay`),O=document.querySelector(`#progress-title`),Ne=document.querySelector(`#progress-bar`),Pe=document.querySelector(`#progress-bar-fill`),Fe=document.querySelector(`#progress-percent`),Ie=document.querySelector(`#progress-counter`),k=document.querySelector(`#progress-status`),A=document.querySelector(`#progress-close-button`),Le=1e3,j=`documentation`,M=s,N={...c},P=0,F=[],I=null,L={results:[],previewSummary:null,optimizationSummary:null},R=new Set,Re=new Set,z=!0,ze=!1,B=!1,Be,V={status:`idle`,message:``};function H(e){parent.postMessage({pluginMessage:e},`*`)}function U(e,t,n){return Math.min(n,Math.max(t,e))}function W(e,t){return/^#[0-9a-fA-F]{6}$/.test(e)?e.toUpperCase():t}function Ve(e){let t=U(e,p.min,p.max);return Math.round(t*100)/100}function He(e){return U(e,d.min,d.max)}function Ue(){return{...s,fontSize:M.fontSize,fontWeight:M.fontWeight,textColor:M.textColor,svgIconColor:M.svgIconColor,strokeWidth:M.strokeWidth,verticalGap:M.verticalGap,smartOrganization:M.smartOrganization,smartStrokeOptimization:M.smartStrokeOptimization}}function We(){M=Ue(),H({type:`save-settings`,settings:M})}function Ge(e){return`${e.toFixed(1)}px`}function G(e,t){if(!C)return;let n=document.createElement(`li`),r=document.createElement(`span`),i=document.createElement(`span`);r.textContent=e,i.textContent=t,n.appendChild(r),n.appendChild(i),C.appendChild(n)}function K(){if(!Ae||!S||!C)return;let e=L.previewSummary,t=L.optimizationSummary,n=M.smartStrokeOptimization&&(e!==null||t!==null);if(Ae.hidden=!n,C.replaceChildren(),!n){S.textContent=``;return}if(t){let e=[[`Icons Analysed`,String(t.iconsAnalyzed)],[`Stroke Changes Applied`,String(t.appliedCount)],[`Already Optimized`,String(t.alreadyOptimizedCount)],[`Skipped (Below Threshold)`,String(t.belowThresholdCount)],[`Average Stroke Reduction`,`${t.averageStrokeReduction.toFixed(2)} px`]];S.textContent=`Smart Stroke Optimization`;for(let[t,n]of e)G(t,n);return}if(e){S.textContent=`Enabled`,G(`Icons Analyzed`,e.totalIcons.toLocaleString()),G(`Library Complexity`,e.libraryComplexity),G(`Average Complexity`,e.averageComplexity.toFixed(1)),G(`Median Complexity`,e.medianComplexity.toFixed(1)),G(`Distribution`,`${e.lowestScore.toFixed(0)}-${e.highestScore.toFixed(0)}`),G(`Adaptive Mode`,e.adaptiveModeEnabled?`Enabled`:`Disabled`),G(`Estimated Stroke Changes`,e.estimatedStrokeChanges.toLocaleString()),G(`Already Balanced`,e.alreadyBalancedIcons.toLocaleString()),G(`Unsupported Icons`,e.unsupportedIcons.toLocaleString()),e.unsupportedReason&&G(`Reason`,e.unsupportedReason),G(`Confidence`,`${e.confidenceScore}%`),G(`Meaning`,e.confidenceMeaning),G(`Estimated Visual Consistency`,`+${e.estimatedImprovement}%`),G(`Percentiles`,`10:${e.percentiles.p10.toFixed(0)} 25:${e.percentiles.p25.toFixed(0)} 50:${e.percentiles.p50.toFixed(0)} 75:${e.percentiles.p75.toFixed(0)} 90:${e.percentiles.p90.toFixed(0)}`),G(`Fixed Algorithm`,``);for(let t of e.fixedStrokeDistribution)G(Ge(t.stroke),t.count.toLocaleString());G(`Adaptive Algorithm`,``);for(let t of e.adaptiveStrokeDistribution)G(Ge(t.stroke),t.count.toLocaleString())}}function Ke(e,t){E&&(E.textContent=e,E.dataset.status=t)}function qe(){E&&(E.textContent=``,delete E.dataset.status)}function Je(e){return e===`documentation`||e===`curate-icons`}function Ye(e){return h.find(t=>t.dataset.workspaceTab===e)??null}function Xe(e){let t=e.dataset.workspaceTab;return Je(t)?t:null}function Ze(e){for(let t of h){let n=Xe(t)===e;t.setAttribute(`aria-selected`,String(n)),t.tabIndex=n?0:-1}for(let[t,n]of Object.entries(re)){let r=t!==e;n?.setAttribute(`aria-hidden`,String(r)),n&&(n.hidden=r)}}function Qe(e,t=!1){j=e,Ze(j),t&&Ye(j)?.focus()}function $e(e,t){return(e+t+h.length)%h.length}function et(e){let t=e.currentTarget,n=h.indexOf(t);if(n===-1)return;let r=null;if(e.key===`ArrowRight`?r=$e(n,1):e.key===`ArrowLeft`?r=$e(n,-1):e.key===`Home`?r=0:e.key===`End`&&(r=h.length-1),r===null)return;e.preventDefault();let i=Xe(h[r]);i&&Qe(i,!0)}function tt(){for(let e of h)e.addEventListener(`click`,()=>{let t=Xe(e);t&&Qe(t)}),e.addEventListener(`keydown`,et);Ze(j)}function nt(){tt()}function rt(){Be!==void 0&&(window.clearTimeout(Be),Be=void 0)}function it(e,t){return t<=0?0:Math.round(U(e,0,t)/t*100)}function at(e){ne&&(ne.disabled=e||P===0),v&&(v.disabled=e||Y()===0)}function ot(e){D&&(D.dataset.state=e)}function st(e,t,n){let r=Math.max(0,t),i=U(e,0,r),a=it(i,r);Pe&&(Pe.style.width=`${a}%`),Ne&&Ne.setAttribute(`aria-valuenow`,String(a)),Fe&&(Fe.textContent=`${a}%`),Ie&&(Ie.textContent=`${i} / ${r} Icons Generated`),k&&(k.textContent=n)}function ct(e){rt(),qe(),B=!0,at(!0),D&&(D.hidden=!1,D.removeAttribute(`aria-hidden`)),O&&(O.textContent=`Generating Icons...`),A&&(A.hidden=!0),ot(`active`),st(0,e,`Preparing...`)}function lt(){rt(),B=!1,at(!1),D&&(D.hidden=!0,D.setAttribute(`aria-hidden`,`true`))}function ut(e,t){B=!0,ot(`success`),st(e,e,t),Ke(t,`success`),O&&(O.textContent=`✅ Generation Complete`),A&&(A.hidden=!0),rt(),Be=window.setTimeout(()=>{lt()},Le)}function dt(e){rt(),B=!0,at(!1),ot(`error`),Ke(e,`error`),O&&(O.textContent=`Generation Failed`),k&&(k.textContent=e),A&&(A.hidden=!1,A.focus())}function ft(){ge&&(ge.disabled=M.fontSize<=u.min),_e&&(_e.disabled=M.fontSize>=u.max),ve&&(ve.disabled=M.fontWeight<=d.min),ye&&(ye.disabled=M.fontWeight>=d.max),be&&(be.disabled=M.verticalGap<=f.min),xe&&(xe.disabled=M.verticalGap>=f.max),Ce&&(Ce.disabled=M.strokeWidth<=p.min),we&&(we.disabled=M.strokeWidth>=p.max)}var pt=`path, rect, circle, ellipse, line, polyline, polygon, use`,mt=`${pt}, g`,ht=`line, polyline`,gt=`script, foreignObject, iframe, object, embed, audio, video`,_t=new Set([`href`,`xlink:href`]);function q(e){return typeof e==`object`&&!!e}function vt(e){return!q(e)||typeof e.type!=`string`?!1:e.type===`icons-selection`?Array.isArray(e.icons)&&e.icons.every(e=>q(e)&&typeof e.id==`string`&&typeof e.name==`string`&&typeof e.formattedName==`string`&&typeof e.type==`string`&&(e.previewSvg===void 0||typeof e.previewSvg==`string`)&&(e.previewImageUrl===void 0||typeof e.previewImageUrl==`string`)):e.type===`settings-loaded`?q(e.settings):e.type===`curate-icons-analysis`?q(e.analysis)&&typeof e.analysis.status==`string`&&Array.isArray(e.analysis.categories):e.type===`stroke-analysis-results`?Array.isArray(e.results)&&e.results.every(e=>q(e)&&typeof e.id==`string`&&typeof e.name==`string`&&typeof e.complexityScore==`number`&&typeof e.recommendedStroke==`number`&&q(e.metrics)):e.type===`stroke-optimization-preview`?q(e.summary)&&typeof e.summary.totalIcons==`number`&&typeof e.summary.libraryComplexity==`string`&&typeof e.summary.averageComplexity==`number`&&typeof e.summary.medianComplexity==`number`&&typeof e.summary.standardDeviation==`number`&&typeof e.summary.lowestScore==`number`&&typeof e.summary.highestScore==`number`&&q(e.summary.percentiles)&&typeof e.summary.adaptiveModeEnabled==`boolean`&&typeof e.summary.optimizedIcons==`number`&&typeof e.summary.skippedIcons==`number`&&typeof e.summary.unsupportedIcons==`number`&&typeof e.summary.alreadyBalancedIcons==`number`&&typeof e.summary.estimatedStrokeChanges==`number`&&Array.isArray(e.summary.strokeDistribution)&&Array.isArray(e.summary.fixedStrokeDistribution)&&Array.isArray(e.summary.adaptiveStrokeDistribution)&&typeof e.summary.confidenceScore==`number`&&typeof e.summary.confidenceMeaning==`string`&&typeof e.summary.estimatedImprovement==`number`&&(e.summary.unsupportedReason===null||typeof e.summary.unsupportedReason==`string`):e.type===`stroke-optimization-summary`?q(e.summary)&&typeof e.summary.iconsAnalyzed==`number`&&typeof e.summary.appliedCount==`number`&&typeof e.summary.alreadyOptimizedCount==`number`&&typeof e.summary.belowThresholdCount==`number`&&typeof e.summary.averageStrokeReduction==`number`:e.type===`preview-generation-status`?(e.status===`loading`||e.status===`ready`||e.status===`error`)&&typeof e.message==`string`:e.type===`generation-status`?(e.status===`success`||e.status===`error`)&&typeof e.message==`string`:e.type===`generation-progress`?typeof e.completed==`number`&&typeof e.total==`number`&&typeof e.message==`string`:e.type===`generation-complete`?typeof e.total==`number`&&typeof e.message==`string`:!1}function yt(e){let t=e.trim().toLowerCase();return t.startsWith(`javascript:`)||t.startsWith(`data:text/html`)||t.includes(`javascript:`)}function bt(e){for(let t of Array.from(e.querySelectorAll(gt)))t.remove();for(let t of[e,...Array.from(e.querySelectorAll(`*`))])for(let e of Array.from(t.attributes)){let n=e.name.toLowerCase();if(n.startsWith(`on`)){t.removeAttribute(e.name);continue}if(_t.has(n)&&yt(e.value)){t.removeAttribute(e.name);continue}n===`style`&&yt(e.value)&&t.removeAttribute(e.name)}for(let t of Array.from(e.querySelectorAll(`style`)))t.textContent&&=t.textContent.replace(/@import\s+[^;]+;?/gi,``)}function xt(e){return e?.replace(/\s*!important\s*$/i,``).trim().toLowerCase()??null}function St(e){let t=xt(e);return!!(t&&t!==`none`&&t!==`transparent`)}function Ct(e){let t=xt(e);return t===`none`||t===`transparent`}function wt(e){let t=new Map;for(let n of e.split(`;`)){let e=n.indexOf(`:`);if(e===-1)continue;let r=n.slice(0,e).trim().toLowerCase(),i=n.slice(e+1).trim();r&&i&&t.set(r,i)}return t}function Tt(e){return Array.from(e.entries()).map(([e,t])=>`${e}: ${t}`).join(`; `)}function Et(e,t){return wt(e.getAttribute(`style`)??``).get(t)??null}function J(e,t,n){let r=wt(e.getAttribute(`style`)??``);r.set(t,n),e.setAttribute(`style`,Tt(r))}function Dt(e,t,n){let r=t.trim();if(!r)return;let i=e.get(r)??new Map;for(let[e,t]of n.entries())i.set(e,t);e.set(r,i)}function Ot(e){let t=new Map;for(let n of Array.from(e.querySelectorAll(`style`))){let e=n.textContent??``,r=/([^{}]+)\{([^{}]+)\}/g,i=r.exec(e);for(;i;){let n=i[1].split(`,`),a=wt(i[2]);for(let e of n)Dt(t,e,a);i=r.exec(e)}}return t}function kt(e,t,n){let r=null;for(let[i,a]of n.entries())try{e.matches(i)&&a.has(t)&&(r=a.get(t)??null)}catch{}return r}function At(e,t,n){return Et(e,t)??kt(e,t,n)??e.getAttribute(t)}function jt(e,t,n,r){let i=At(e,`fill`,r),a=At(e,`stroke`,r),o=i===null?e.matches(pt)&&!e.matches(ht):St(i),s=(a===null?e.matches(ht):St(a))||o&&e.matches(pt);o?(e.setAttribute(`fill`,t),e.classList.add(`preview-force-fill`),J(e,`fill`,`${t} !important`)):Ct(i)&&(e.setAttribute(`fill`,`none`),J(e,`fill`,`none !important`)),s?(e.setAttribute(`stroke`,t),e.setAttribute(`stroke-width`,String(n)),e.classList.add(`preview-force-stroke`),J(e,`stroke`,`${t} !important`),J(e,`stroke-width`,`${n} !important`)):Ct(a)&&(e.setAttribute(`stroke`,`none`),J(e,`stroke`,`none !important`))}function Mt(e,t,n,r){let i=e.createElementNS(`http://www.w3.org/2000/svg`,`style`);i.textContent=`
+    .preview-force-fill { fill: ${n} !important; }
+    .preview-force-stroke { stroke: ${n} !important; stroke-width: ${r} !important; }
+  `,t.appendChild(i)}function Nt(e,t,n){let r=new DOMParser().parseFromString(e,`image/svg+xml`),i=r.documentElement;bt(i);let a=Ot(i);i.setAttribute(`color`,t),i.style.setProperty(`color`,t),i.style.setProperty(`--icon-color`,t),i.style.setProperty(`--preview-icon-color`,t),i.style.setProperty(`--preview-stroke-width`,String(n));for(let e of Array.from(i.querySelectorAll(mt)))jt(e,t,n,a);return Mt(r,i,t,n),new XMLSerializer().serializeToString(i)}function Pt(e){let t=new DOMParser,n=Nt(e,M.svgIconColor,M.strokeWidth),r=t.parseFromString(n,`image/svg+xml`),i=r.documentElement;return i.nodeName.toLowerCase()===`svg`?(i.classList.add(`preview-icon-svg`),i.setAttribute(`aria-hidden`,`true`),i.removeAttribute(`width`),i.removeAttribute(`height`),r.importNode(i,!0)):null}function Ft(){let e=document.createElement(`div`);e.className=`preview-empty-state`;let t=document.createElementNS(`http://www.w3.org/2000/svg`,`svg`);t.classList.add(`preview-empty-illustration`),t.setAttribute(`viewBox`,`0 0 48 48`),t.setAttribute(`aria-hidden`,`true`);let n=document.createElementNS(`http://www.w3.org/2000/svg`,`rect`);n.setAttribute(`x`,`10`),n.setAttribute(`y`,`10`),n.setAttribute(`width`,`28`),n.setAttribute(`height`,`28`),n.setAttribute(`rx`,`8`),n.setAttribute(`fill`,`none`),n.setAttribute(`stroke`,`currentColor`),n.setAttribute(`stroke-width`,`2`);let r=document.createElementNS(`http://www.w3.org/2000/svg`,`path`);r.setAttribute(`d`,`M18 24h12M24 18v12`),r.setAttribute(`fill`,`none`),r.setAttribute(`stroke`,`currentColor`),r.setAttribute(`stroke-width`,`2`),r.setAttribute(`stroke-linecap`,`round`);let i=document.createElementNS(`http://www.w3.org/2000/svg`,`path`);i.setAttribute(`d`,`M15 36l18-24`),i.setAttribute(`fill`,`none`),i.setAttribute(`stroke`,`currentColor`),i.setAttribute(`stroke-width`,`1.5`),i.setAttribute(`stroke-linecap`,`round`),i.setAttribute(`opacity`,`0.45`),t.append(n,r,i);let a=document.createElement(`p`);a.className=`preview-empty-title`,a.textContent=`No icons selected`;let o=document.createElement(`p`);return o.className=`preview-empty-copy`,o.textContent=`Select one or more SVG icons to preview your documentation settings.`,e.append(t,a,o),e}function It(){let e=document.createElement(`div`);e.className=`preview-loading-state`,e.setAttribute(`role`,`status`),e.setAttribute(`aria-live`,`polite`);let t=document.createElement(`span`);t.className=`preview-loading-spinner`,t.setAttribute(`aria-hidden`,`true`);let n=document.createElement(`p`);return n.className=`preview-loading-copy`,n.textContent=V.message||`Generating previews...`,e.append(t,n),e}function Lt(){let e=document.createElement(`div`);e.className=`preview-error-state`,e.setAttribute(`role`,`alert`);let t=document.createElement(`p`);t.className=`preview-error-title`,t.textContent=`Preview unavailable`;let n=document.createElement(`p`);return n.className=`preview-error-copy`,n.textContent=V.message||`Icon previews could not be generated.`,e.append(t,n),e}function Rt(e,t){V=e===`ready`?{status:`idle`,message:``}:{status:e,message:t},Vt()}function zt(e){return e.length===F.length&&e.every((e,t)=>e.id===F[t]?.id)}function Bt(e){let t=document.createElement(`article`);t.className=`preview-card preview-card--featured`;let n=document.createElement(`div`);n.className=`preview-card-header`;let r=e.previewSvg?Pt(e.previewSvg):null;if(r)n.appendChild(r);else if(e.previewImageUrl){let t=document.createElement(`span`);t.className=`preview-icon preview-icon-mask`,t.setAttribute(`aria-hidden`,`true`),t.style.backgroundColor=M.svgIconColor,t.style.setProperty(`--preview-icon-url`,`url("${e.previewImageUrl}")`),n.appendChild(t)}else{let e=document.createElement(`span`);e.className=`preview-icon-placeholder`,e.textContent=`?`,n.appendChild(e)}let i=document.createElement(`span`);i.className=`preview-icon-name`,i.textContent=e.formattedName;let a=document.createElement(`p`);return a.className=`preview-label`,a.textContent=e.formattedName,a.style.fontSize=`${M.fontSize}px`,a.style.fontWeight=String(M.fontWeight),a.style.color=M.textColor,a.style.marginTop=`${M.verticalGap}px`,n.appendChild(i),t.appendChild(n),t.appendChild(a),t}function Vt(){if(!w)return;w.replaceChildren(),Me?.classList.toggle(`preview-shell--empty`,F.length===0);let e=F.slice(0,1);if(e.length===0){w.appendChild(Ft());return}if(V.status===`loading`){w.appendChild(It());return}if(V.status===`error`){w.appendChild(Lt());return}for(let t of e)w.appendChild(Bt(t))}function Ht(){Vt(),y&&(y.value=Q(M.fontSize),y.textContent=String(M.fontSize)),b&&(b.value=Q(M.fontWeight),b.textContent=String(M.fontWeight)),Se&&(Se.value=Q(M.verticalGap),Se.textContent=String(M.verticalGap)),Te&&(Te.value=Q(M.strokeWidth),Te.textContent=String(M.strokeWidth)),Ee&&(Ee.value=M.textColor),De&&(De.textContent=M.textColor),x&&(x.value=M.svgIconColor),Oe&&(Oe.textContent=M.svgIconColor),ft()}function Ut(e){return e===0?`0 SVGs`:`${e} ${e===1?`SVG`:`SVGs`}`}function Wt(e){if(!T||(T.replaceChildren(),T.hidden=e.length===0,e.length===0))return;let t=e.slice(0,5),n=Math.max(0,e.length-t.length);for(let e of t){let t=document.createElement(`span`);t.className=`selected-icon-chip`,t.textContent=e.formattedName,T.appendChild(t)}if(n>0){let e=document.createElement(`span`);e.className=`selected-icon-chip selected-icon-chip--remaining`,e.textContent=`+${n} ${n===1?`Icon`:`Icons`}`,T.appendChild(e)}}function Gt(e){let t=zt(e);F=[...e],P=F.length,t||(L.results=[],L.previewSummary=null,L.optimizationSummary=null),je&&(je.textContent=Ut(P)),Wt(F),Ht(),K(),at(B)}function Kt(e){return`${e} ${e===1?`Icon`:`Icons`} Found`}function qt(e){return o(e.categories,pe?.value??``)}function Jt(e){R=new Set(Xt(e)),Re=new Set,z=!0,$t()}function Y(){return R.size}function Yt(){return I?.status===`ready`?Xt(I).length:0}function Xt(e){return e.status===`ready`?e.categories.flatMap(e=>e.icons.map(e=>e.id)):[]}function Zt(){I&&(R=new Set(Xt(I)),X())}function Qt(){R=new Set,X()}function $t(){fe&&(fe.setAttribute(`aria-expanded`,String(z)),fe.setAttribute(`aria-label`,z?`Collapse categories`:`Expand categories`))}function en(){z=!z,$t(),X()}function tn(e,t){if(me){if(me.textContent=e,t){me.dataset.status=t;return}delete me.dataset.status}}function nn(){v&&(v.disabled=B||Y()===0)}function rn(){let e=Y(),t=Yt(),n=t>0&&e===t,r=e===0;ue?.setAttribute(`aria-pressed`,String(n)),de?.setAttribute(`aria-pressed`,String(r))}function an(){return!I||I.status!==`ready`?[]:I.categories.map(e=>({id:e.id,name:e.name,iconIds:e.icons.filter(e=>R.has(e.id)).map(e=>e.id)})).filter(e=>e.iconIds.length>0)}function on(){if(nn(),rn(),I?.status===`ready`){let e=Y();tn(e===0?`Select icons to generate a library.`:`${e} ${e===1?`icon`:`icons`} selected.`)}}function sn(e){return r({category:e,selectedIconIds:R,isOpen:Re.has(e.id),onOpenChange:(e,t)=>{t?Re.add(e.id):Re.delete(e.id)},onCategoryToggle:(e,t)=>{for(let n of e.icons)t?R.add(n.id):R.delete(n.id);X()},onIconToggle:(e,t)=>{t?R.add(e.id):R.delete(e.id),X()}})}function cn(e){let t=e.status===`ready`,n=t?qt(e):[];if(ie&&(ie.hidden=t,ie.textContent=e.message??`Select your master icon frame to begin.`),ae&&(ae.hidden=!t),ce&&(ce.hidden=!t||n.length===0),le&&(le.textContent=String(t?n.length:0)),$t(),he&&(he.hidden=!t),oe&&(oe.textContent=e.frameName??``),se&&(se.textContent=Kt(e.totalIcons)),g){g.hidden=!t||!z,g.replaceChildren();for(let e of n)g.appendChild(sn(e))}on()}function ln(e){I=e,Jt(e),cn(e)}function X(){I&&cn(I)}function Z(){ze||(M=Ue(),Ht())}function un(){for(let e of ke)e.checked=M.smartStrokeOptimization}function dn(e){M={...Ue(),smartStrokeOptimization:e},un(),Z(),K(),We()}function fn(e){ze=!0,M={...s,...e,fontSize:U(e.fontSize,u.min,u.max),textColor:W(e.textColor,s.textColor),fontWeight:He(e.fontWeight),svgIconColor:W(e.svgIconColor,s.svgIconColor),strokeWidth:Ve(e.strokeWidth),verticalGap:U(e.verticalGap,f.min,f.max),smartOrganization:e.smartOrganization,smartStrokeOptimization:!!e.smartStrokeOptimization},un(),Ht(),K(),ze=!1}function pn(e){vn(M.fontSize+e)}function mn(e){yn(M.fontWeight+e)}function hn(e){bn(M.verticalGap+e)}function gn(e){xn(M.strokeWidth+e)}function _n(e){let t=Number(e.trim());return Number.isFinite(t)?t:null}function Q(e){return String(Number.isInteger(e)?e:Math.round(e*100)/100)}function vn(e){M={...M,fontSize:U(e,u.min,u.max)},Z()}function yn(e){M={...M,fontWeight:He(e)},Z()}function bn(e){M={...M,verticalGap:U(e,f.min,f.max)},Z()}function xn(e){M={...M,strokeWidth:Ve(e)},Z()}function Sn(e){return`library-${e.replace(/([a-z0-9])([A-Z])/g,`$1-$2`).toLowerCase()}`}function Cn(){let e=document.createElement(`div`);return e.className=`divider`,e.setAttribute(`aria-hidden`,`true`),e}function wn(e,t){N=Tn({...N,[e]:t})}function Tn(e){let t={...e};for(let n of Object.keys(l)){let r=l[n];t[n]=U(e[n],r.min,r.max)}return t.iconColor=W(e.iconColor,c.iconColor),t.textColor=W(e.textColor,c.textColor),t.borderColor=W(e.borderColor,c.borderColor),t.cardBackground=W(e.cardBackground,c.cardBackground),t}function En(e,t){let n=l[e],r=Sn(e),i=document.createElement(`div`),a=document.createElement(`span`),o=document.createElement(`div`),s=document.createElement(`button`),c=document.createElement(`input`),u=document.createElement(`button`);i.className=`control-row`,a.id=`${r}-label`,a.className=`control-label`,a.textContent=t,o.className=`stepper`,o.setAttribute(`role`,`group`),o.setAttribute(`aria-labelledby`,a.id),s.id=`${r}-decrement`,s.className=`stepper-button`,s.type=`button`,s.textContent=`-`,s.setAttribute(`aria-label`,`Decrease ${t}`),c.id=`${r}-value`,c.className=`stepper-value stepper-input`,c.type=`text`,c.inputMode=`decimal`,c.value=Q(N[e]),c.setAttribute(`aria-label`,`${t} value`),u.id=`${r}-increment`,u.className=`stepper-button`,u.type=`button`,u.textContent=`+`,u.setAttribute(`aria-label`,`Increase ${t}`);let d=()=>{let t=N[e];c.value=Q(t),s.disabled=t<=n.min,u.disabled=t>=n.max},f=t=>{wn(e,t),d()};return $(c,()=>N[e],f,n.min,n.max),s.addEventListener(`click`,()=>{f(N[e]-n.step)}),u.addEventListener(`click`,()=>{f(N[e]+n.step)}),d(),o.appendChild(s),o.appendChild(c),o.appendChild(u),i.appendChild(a),i.appendChild(o),i}function Dn(e,t){let n=Sn(e),r=document.createElement(`div`),i=document.createElement(`label`),a=document.createElement(`div`),o=document.createElement(`input`),s=document.createElement(`span`);return r.className=`control-row`,i.htmlFor=`${n}-input`,i.textContent=t,a.className=`color-control`,o.id=`${n}-input`,o.className=`color-input`,o.type=`color`,o.value=N[e],s.className=`color-value`,s.textContent=N[e],o.addEventListener(`input`,()=>{N=Tn({...N,[e]:o.value}),o.value=N[e],s.textContent=N[e]}),a.appendChild(o),a.appendChild(s),r.appendChild(i),r.appendChild(a),r}function On(){if(_){_.replaceChildren();for(let e of m)_.appendChild(En(e.key,e.label));_.appendChild(Cn());for(let e of ee)_.appendChild(Dn(e.key,e.label))}}function $(e,t,n,r,i){e&&(e.addEventListener(`focus`,()=>{e.select()}),e.addEventListener(`input`,()=>{let t=e.value.trim();if(t.length===0||t===`-`||t.endsWith(`.`))return;let a=_n(t);a!==null&&a>=r&&a<=i&&n(a)}),e.addEventListener(`blur`,()=>{n(_n(e.value)??t())}),e.addEventListener(`keydown`,n=>{if(n.key===`Enter`){e.blur();return}n.key===`Escape`&&(e.value=Q(t()),e.blur())}))}On(),$(y,()=>M.fontSize,vn,u.min,u.max),$(b,()=>M.fontWeight,yn,d.min,d.max),$(Se,()=>M.verticalGap,bn,f.min,f.max),$(Te,()=>M.strokeWidth,xn,p.min,p.max),ge?.addEventListener(`click`,()=>{pn(-1)}),_e?.addEventListener(`click`,()=>{pn(1)}),ve?.addEventListener(`click`,()=>{mn(-d.step)}),ye?.addEventListener(`click`,()=>{mn(d.step)}),be?.addEventListener(`click`,()=>{hn(-1)}),xe?.addEventListener(`click`,()=>{hn(1)}),Ce?.addEventListener(`click`,()=>{gn(-p.step)}),we?.addEventListener(`click`,()=>{gn(p.step)}),Ee?.addEventListener(`input`,()=>{M={...M,textColor:W(Ee.value,s.textColor)},Z()}),x?.addEventListener(`input`,()=>{M={...M,svgIconColor:W(x.value,s.svgIconColor)},Z()});for(let e of ke)e.addEventListener(`change`,()=>{dn(e.checked)});pe?.addEventListener(`input`,()=>{X()}),ue?.addEventListener(`click`,()=>{Zt()}),de?.addEventListener(`click`,()=>{Qt()}),fe?.addEventListener(`click`,()=>{en()}),v?.addEventListener(`click`,()=>{if(B)return;let e=an();e.length!==0&&(ct(Y()),tn(`Generating icon library...`),H({type:`generate-curated-library`,categories:e,settings:N}))}),nt(),te?.addEventListener(`click`,()=>{H({type:`close-plugin`})}),A?.addEventListener(`click`,()=>{lt()});function kn(e){console.error(`[NameIt UI] Unexpected UI error:`,e),Ke(`NameIt hit a UI error. Please try again.`,`error`),tn(`NameIt hit a UI error. Please try again.`,`error`),B&&dt(`NameIt hit a UI error. Please try again.`)}function An(e){try{e()}catch(e){kn(e)}}ne?.addEventListener(`click`,()=>{B||P===0||(ct(P),M=Ue(),H({type:`generate-documentation`,settings:M}))}),window.onmessage=e=>{An(()=>{let t=q(e.data)?e.data.pluginMessage:void 0;if(vt(t)){if(t.type===`icons-selection`){Gt(t.icons);return}if(t.type===`settings-loaded`){fn(t.settings);return}if(t.type===`curate-icons-analysis`){ln(t.analysis);return}if(t.type===`stroke-analysis-results`){L.results=t.results;return}if(t.type===`stroke-optimization-preview`){L.previewSummary=t.summary,L.optimizationSummary=null,K();return}if(t.type===`stroke-optimization-summary`){L.optimizationSummary=t.summary,K();return}if(t.type===`preview-generation-status`){Rt(t.status,t.message);return}if(t.type===`generation-progress`){st(t.completed,t.total,t.message);return}if(t.type===`generation-complete`){ut(t.total,t.message);return}if(t.type===`generation-status`){if(t.status===`error`&&B){dt(t.message);return}Ke(t.message,t.status),tn(t.message,t.status),nn()}}})},An(()=>{Ht(),H({type:`ui-ready`})});
+</script>
+  </head>
+  <body>
+    <main class="app">
+      <section class="content" aria-labelledby="plugin-title">
+        <header class="header">
+          <h1 id="plugin-title">NameIt</h1>
+          <p>Generate clean icon documentation pages automatically.</p>
+          <nav
+            class="main-navigation"
+            role="tablist"
+            aria-label="Feature workspaces"
+          >
+            <button
+              id="documentation-workspace-tab"
+              class="main-navigation-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="documentation-workspace"
+              data-workspace-tab="documentation"
+            >
+              Documentation
+            </button>
+            <button
+              id="curate-icons-workspace-tab"
+              class="main-navigation-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="curate-icons-workspace"
+              tabindex="-1"
+              data-workspace-tab="curate-icons"
+            >
+              Curate Icons
+            </button>
+          </nav>
+          <button
+            id="close-plugin-button"
+            class="close-button"
+            type="button"
+            aria-label="Close plugin"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="workspace-stack">
+          <section
+            id="documentation-workspace"
+            class="workspace documentation-workspace"
+            role="tabpanel"
+            aria-labelledby="documentation-workspace-tab"
+            aria-hidden="false"
+          >
+            <section class="preview-section" aria-labelledby="preview-title">
+              <div class="preview-heading">
+                <h3 id="preview-title" class="section-title">Preview</h3>
+                <p id="selected-summary" class="selected-summary">
+                  No Icons Selected
+                </p>
+              </div>
+              <div class="preview-shell">
+                <div
+                  id="preview-grid"
+                  class="preview-grid"
+                  aria-label="Documentation preview sample"
+                ></div>
+                <div
+                  id="selected-icons-list"
+                  class="selected-icons-list"
+                  aria-label="Selected icons"
+                ></div>
+              </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-title">
+              <h3 id="settings-title" class="section-title">Settings</h3>
+              <div class="settings-card">
+                <div class="control-row">
+                  <span id="font-size-label" class="control-label"
+                    >Text Size</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="font-size-label"
+                  >
+                    <button
+                      id="font-size-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease text size"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="font-size-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="12"
+                      aria-label="Text size value"
+                    />
+                    <button
+                      id="font-size-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase text size"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="font-weight-label" class="control-label"
+                    >Font Weight</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="font-weight-label"
+                  >
+                    <button
+                      id="font-weight-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease font weight"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="font-weight-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="600"
+                      aria-label="Font weight value"
+                    />
+                    <button
+                      id="font-weight-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase font weight"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="vertical-gap-label" class="control-label"
+                    >Vertical Gap</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="vertical-gap-label"
+                  >
+                    <button
+                      id="vertical-gap-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease vertical gap"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="vertical-gap-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="8"
+                      aria-label="Vertical gap value"
+                    />
+                    <button
+                      id="vertical-gap-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase vertical gap"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="stroke-width-label" class="control-label"
+                    >Stroke Width</span
+                  >
+                  <div
+                    class="stepper stroke-stepper"
+                    role="group"
+                    aria-labelledby="stroke-width-label"
+                  >
+                    <button
+                      id="stroke-width-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease stroke width"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="stroke-width-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="2"
+                      aria-label="Stroke width value"
+                    />
+                    <button
+                      id="stroke-width-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase stroke width"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="divider" aria-hidden="true"></div>
+
+                <div class="control-row">
+                  <label for="text-color-input">Text Color</label>
+                  <div class="color-control">
+                    <input
+                      id="text-color-input"
+                      class="color-input"
+                      type="color"
+                      value="#676767"
+                    />
+                    <span id="text-color-value" class="color-value"
+                      >#676767</span
+                    >
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <label for="svg-icon-color-input">Icon Color</label>
+                  <div class="color-control">
+                    <input
+                      id="svg-icon-color-input"
+                      class="color-input"
+                      type="color"
+                      value="#333333"
+                    />
+                    <span id="svg-icon-color-value" class="color-value"
+                      >#333333</span
+                    >
+                  </div>
+                </div>
+
+                <div class="divider" aria-hidden="true"></div>
+
+                <div class="organization-control">
+                  <label
+                    class="checkbox-row"
+                    for="smart-stroke-optimization-input"
+                  >
+                    <input
+                      id="smart-stroke-optimization-input"
+                      data-smart-stroke-optimization-input
+                      type="checkbox"
+                    />
+                    <span class="checkbox-text">
+                      <span class="checkbox-title"
+                        >&#10024; Smart Stroke Optimization (Beta)</span
+                      >
+                      <span class="checkbox-help"
+                        >Automatically analyzes icon complexity and prepares
+                        optimized stroke recommendations for a more visually
+                        balanced icon library. Recommended for medium and large
+                        icon collections.</span
+                      >
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <div class="actions documentation-actions">
+              <button
+                id="generate-documentation-button"
+                class="primary-button"
+                type="button"
+              >
+                Generate Documentation
+              </button>
+              <p
+                id="status-message"
+                class="status-message"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+          </section>
+
+          <section
+            id="curate-icons-workspace"
+            class="workspace curate-icons-workspace"
+            role="tabpanel"
+            aria-labelledby="curate-icons-workspace-tab"
+            aria-hidden="true"
+            hidden
+          >
+            <article class="curate-icons-card">
+              <section
+                class="curate-icons-master-card"
+                aria-labelledby="curate-icons-master-title"
+              >
+                <h2 id="curate-icons-master-title" class="curate-icons-title">
+                  Master Library
+                </h2>
+                <p id="curate-icons-empty" class="curate-icons-empty">
+                  Select your master icon frame to begin.
+                </p>
+                <div
+                  id="curate-icons-summary"
+                  class="curate-icons-summary"
+                  hidden
+                >
+                  <div class="curate-icons-master-header">
+                    <div class="curate-icons-illustration" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="m12 3.5 7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5L12 3.5Z"
+                        />
+                      </svg>
+                    </div>
+                    <div class="curate-icons-master-copy">
+                      <p
+                        id="curate-icons-frame-name"
+                        class="curate-icons-master-name"
+                      ></p>
+                      <p
+                        id="curate-icons-count"
+                        class="curate-icons-master-count"
+                      ></p>
+                    </div>
+                    <span class="curate-icons-master-arrow" aria-hidden="true"
+                      >&rarr;</span
+                    >
+                  </div>
+                  <label
+                    class="curate-icons-search-wrap"
+                    for="curate-icons-search"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r="5.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="m15.25 15.25 3.25 3.25"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <input
+                      id="curate-icons-search"
+                      class="curate-icons-search"
+                      type="search"
+                      placeholder="Search icons..."
+                      aria-label="Search icons"
+                    />
+                  </label>
+                </div>
+              </section>
+              <section
+                id="curate-icons-categories"
+                class="curate-icons-categories"
+                aria-labelledby="curate-icons-categories-title"
+                hidden
+              >
+                <div class="curate-icons-categories-header">
+                  <div class="curate-icons-categories-heading">
+                    <span
+                      class="curate-icons-categories-icon"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M7 8h10M7 12h10M7 16h6"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <h3
+                      id="curate-icons-categories-title"
+                      class="curate-icons-categories-title"
+                    >
+                      Available Categories
+                    </h3>
+                    <span
+                      id="curate-icons-category-count-badge"
+                      class="curate-icons-category-total"
+                      >0</span
+                    >
+                  </div>
+                  <div class="curate-icons-category-actions">
+                    <button
+                      id="curate-icons-select-all"
+                      type="button"
+                      aria-pressed="false"
+                    >
+                      All
+                    </button>
+                    <button
+                      id="curate-icons-select-none"
+                      type="button"
+                      aria-pressed="false"
+                    >
+                      None
+                    </button>
+                    <button
+                      id="curate-icons-toggle-categories"
+                      class="curate-icons-collapse-button"
+                      type="button"
+                      aria-label="Toggle categories"
+                      aria-expanded="false"
+                    >
+                      <span aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  id="curate-icons-category-list"
+                  class="curate-icons-category-list"
+                ></div>
+              </section>
+
+              <section
+                id="library-settings-section"
+                class="settings-section library-settings-section"
+                aria-labelledby="library-settings-title"
+                hidden
+              >
+                <h3 id="library-settings-title" class="section-title">
+                  Library Settings
+                </h3>
+                <div class="organization-control">
+                  <label
+                    class="checkbox-row"
+                    for="curate-smart-stroke-optimization-input"
+                  >
+                    <input
+                      id="curate-smart-stroke-optimization-input"
+                      data-smart-stroke-optimization-input
+                      type="checkbox"
+                    />
+                    <span class="checkbox-text">
+                      <span class="checkbox-title"
+                        >&#10024; Smart Stroke Optimization (Beta)</span
+                      >
+                      <span class="checkbox-help"
+                        >Automatically analyzes icon complexity and prepares
+                        optimized stroke recommendations for a more visually
+                        balanced icon library. Recommended for medium and large
+                        icon collections.</span
+                      >
+                    </span>
+                  </label>
+                </div>
+                <div id="library-settings-card" class="settings-card"></div>
+              </section>
+
+              <div class="curate-icons-footer">
+                <p id="curate-icons-status" class="curate-icons-status">
+                  Select icons to generate a library.
+                </p>
+                <button
+                  id="generate-library-button"
+                  class="primary-button curate-icons-primary"
+                  type="button"
+                  disabled
+                >
+                  <svg
+                    class="generate-library-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 6.5h9.5A3.5 3.5 0 0 1 18 10v7.5H8.5A3.5 3.5 0 0 0 5 21V6.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M8.5 4H18a1 1 0 0 1 1 1v12.5M8 9h6M8 12h5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Generate Library</span>
+                </button>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <div
+        id="progress-overlay"
+        class="progress-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="progress-title"
+        aria-describedby="progress-status"
+        aria-hidden="true"
+        hidden
+      >
+        <section class="progress-dialog">
+          <div class="progress-heading">
+            <h2 id="progress-title" class="progress-title">
+              Generating Icons...
+            </h2>
+            <button
+              id="progress-close-button"
+              class="progress-close-button"
+              type="button"
+              aria-label="Close generation progress"
+              hidden
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="progress-meta">
+            <span id="progress-counter" class="progress-counter"
+              >0 / 0 Icons Generated</span
+            >
+            <span id="progress-percent" class="progress-percent">0%</span>
+          </div>
+
+          <div
+            id="progress-bar"
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="progress-bar-fill" class="progress-fill"></span>
+          </div>
+
+          <p id="progress-status" class="progress-status">Preparing...</p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
