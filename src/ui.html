@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NameIt</title>
+    <style>
+      :root {
+        color: #111111;
+        background: #ffffff;
+        --border: #e7e7e7;
+        --muted: #9b9b9b;
+        --text: #111111;
+        --soft: #f7f7f7;
+        --preview-band: #f3f4ff;
+        --progress-backdrop: rgba(17, 24, 39, 0.42);
+        --progress-surface: #ffffff;
+        --progress-border: #e5e7eb;
+        --progress-title: #111827;
+        --progress-text: #4b5563;
+        --progress-muted: #6b7280;
+        --progress-track: #eef2f7;
+        --progress-fill-start: #111111;
+        --progress-fill-end: #4b5563;
+        --progress-success: #047857;
+        --progress-error: #b91c1c;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #ffffff;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      .app {
+        min-height: 660px;
+        background: #ffffff;
+      }
+
+      .content {
+        min-height: 660px;
+      }
+
+      .header {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        padding: 16px 14px 12px;
+      }
+
+      .section-title {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.3;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        color: var(--text);
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      .header p,
+      .checkbox-help {
+        color: #a0a0a0;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .main-navigation {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 10px;
+        border: 1px solid #e3e3e3;
+        border-radius: 9px;
+        background: #f4f4f4;
+        padding: 3px;
+      }
+
+      .main-navigation-tab {
+        min-width: 0;
+        min-height: 30px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #777777;
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 0 10px;
+        transition:
+          background 180ms ease,
+          box-shadow 180ms ease,
+          color 180ms ease,
+          transform 180ms ease;
+      }
+
+      .main-navigation-tab:hover {
+        color: #333333;
+      }
+
+      .main-navigation-tab[aria-selected="true"] {
+        background: #ffffff;
+        color: #111111;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      }
+
+      .workspace-stack {
+        min-height: 0;
+      }
+
+      .workspace {
+        animation: workspace-fade-in 200ms ease;
+      }
+
+      .workspace[hidden] {
+        display: none;
+      }
+
+      @keyframes workspace-fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .close-button {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border: 1px solid #e4e4e4;
+        border-radius: 7px;
+        background: #f8f8f8;
+        color: #b4b4b4;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .documentation-workspace {
+        display: grid;
+      }
+
+      .preview-section {
+        display: grid;
+        gap: 10px;
+        border-top: 1px solid #edeef8;
+        border-bottom: 1px solid #e4e5f1;
+        background: var(--preview-band);
+        padding: 14px;
+      }
+
+      .preview-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preview-shell {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        min-height: 132px;
+        overflow: hidden;
+        border: 1px solid #dfdfeb;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 12px;
+      }
+
+      .preview-shell--empty {
+        grid-template-columns: 1fr;
+        min-height: 150px;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .preview-grid {
+        display: contents;
+      }
+
+      .preview-card {
+        display: grid;
+        align-self: start;
+        justify-items: center;
+        align-content: center;
+        width: 96px;
+        min-height: 88px;
+        border: 1px solid #eeeeee;
+        border-radius: 9px;
+        background: #fafafa;
+        padding: 10px 8px;
+      }
+
+      .preview-card-header {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+      }
+
+      .preview-icon,
+      .preview-icon-svg {
+        display: block;
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+      }
+
+      .preview-icon-svg {
+        overflow: visible;
+      }
+
+      .preview-icon-mask {
+        background: var(--preview-icon-color, #111111);
+        mask: var(--preview-icon-url) center / contain no-repeat;
+        -webkit-mask: var(--preview-icon-url) center / contain no-repeat;
+      }
+
+      .preview-icon-placeholder {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 6px;
+        background: #eeeeee;
+        color: #777777;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .preview-icon[hidden] {
+        display: none;
+      }
+
+      .preview-icon-name {
+        display: none;
+      }
+
+      .preview-label {
+        max-width: 80px;
+        overflow: hidden;
+        color: #676767;
+        line-height: 1.15;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .preview-empty,
+      .selected-icons-empty {
+        color: #9b9b9b;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .preview-empty-state {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        max-width: 240px;
+        text-align: center;
+      }
+
+      .preview-empty-illustration {
+        width: 44px;
+        height: 44px;
+        color: #a4a8bd;
+      }
+
+      .preview-empty-title {
+        color: #555b6f;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .preview-empty-copy {
+        color: #9aa0b4;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .preview-loading-state,
+      .preview-error-state {
+        display: grid;
+        width: 96px;
+        min-height: 88px;
+        place-items: center;
+        gap: 8px;
+        border: 1px solid #eeeeee;
+        border-radius: 9px;
+        background: #fafafa;
+        padding: 10px 8px;
+        text-align: center;
+      }
+
+      .preview-loading-spinner {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #d7daf0;
+        border-top-color: #5b61d6;
+        border-radius: 999px;
+        animation: preview-spin 0.8s linear infinite;
+      }
+
+      .preview-loading-copy,
+      .preview-error-copy {
+        margin: 0;
+        color: #74788f;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .preview-error-title {
+        margin: 0;
+        color: #9f2a2a;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .preview-error-copy {
+        color: #9b6670;
+        font-weight: 600;
+      }
+
+      @keyframes preview-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .selected-summary {
+        flex: 0 0 auto;
+        border: 1px solid #dfdfeb;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #74788f;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.2;
+        padding: 5px 8px;
+        white-space: nowrap;
+      }
+
+      .selected-icons-list {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        align-self: stretch;
+        gap: 6px;
+        min-width: 0;
+        padding: 0;
+      }
+
+      .selected-icon-chip {
+        flex: 0 1 auto;
+        max-width: 112px;
+        overflow: hidden;
+        border: 1px solid #e3e4ea;
+        border-radius: 8px;
+        background: #f7f7f8;
+        color: #686d7e;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        padding: 6px 8px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .selected-icon-chip--remaining {
+        background: #ffffff;
+        color: #878ca0;
+        font-weight: 800;
+      }
+
+      .settings-section {
+        display: grid;
+        gap: 14px;
+        padding: 28px 14px 8px;
+      }
+
+      .settings-card {
+        display: grid;
+        gap: 14px;
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 24px;
+      }
+
+      label,
+      .control-label {
+        color: #777777;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+
+      .stepper {
+        display: grid;
+        grid-template-columns: 24px minmax(28px, 1fr) 24px;
+        align-items: center;
+        width: 78px;
+        overflow: hidden;
+        border: 1px solid #e4e4e4;
+        border-radius: 6px;
+        background: #f8f8f8;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .stepper-button {
+        display: grid;
+        min-height: 26px;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        color: #8d8d8d;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 0;
+      }
+
+      .stepper-button:hover {
+        background: #eeeeee;
+      }
+
+      .stepper-button:disabled {
+        color: #c8c8c8;
+        cursor: not-allowed;
+      }
+
+      .stepper-value {
+        display: grid;
+        min-height: 26px;
+        place-items: center;
+        border-right: 1px solid #e4e4e4;
+        border-left: 1px solid #e4e4e4;
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .stepper-input {
+        width: 100%;
+        min-width: 0;
+        border-top: 0;
+        border-bottom: 0;
+        background: transparent;
+        line-height: 1;
+        outline: 0;
+        padding: 0 2px;
+        text-align: center;
+      }
+
+      .stepper-input:focus {
+        background: #ffffff;
+      }
+
+      .stroke-stepper {
+        grid-template-columns: 24px minmax(30px, 1fr) 24px;
+        width: 78px;
+      }
+
+      .divider {
+        height: 1px;
+        background: #e9e9e9;
+      }
+
+      .color-control {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 30px;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        background: #f8f8f8;
+        padding: 5px 8px;
+      }
+
+      .color-input {
+        width: 16px;
+        height: 16px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .color-input::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      .color-input::-webkit-color-swatch {
+        border: 0;
+        border-radius: 4px;
+      }
+
+      .color-value {
+        color: #6f6f6f;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+        text-transform: lowercase;
+      }
+
+      .organization-control {
+        display: grid;
+        gap: 8px;
+      }
+
+      .smart-stroke-analysis-summary {
+        display: grid;
+        gap: 8px;
+        border: 1px solid #e6e6e6;
+        border-radius: 8px;
+        background: #fafafa;
+        padding: 10px 12px;
+      }
+
+      .smart-stroke-analysis-summary[hidden] {
+        display: none;
+      }
+
+      .smart-stroke-analysis-title {
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .smart-stroke-analysis-count,
+      .smart-stroke-analysis-label {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .smart-stroke-recommendations {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .smart-stroke-recommendations li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #333333;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .checkbox-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 9px;
+        align-items: start;
+      }
+
+      .checkbox-row input {
+        width: 15px;
+        height: 15px;
+        margin: 1px 0 0;
+        accent-color: #111111;
+      }
+
+      .checkbox-text {
+        display: grid;
+        gap: 2px;
+      }
+
+      .checkbox-title {
+        color: #222222;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .beta-badge {
+        align-self: start;
+        border-radius: 4px;
+        background: #efefef;
+        color: #a0a0a0;
+        font-size: 8px;
+        font-weight: 800;
+        line-height: 1;
+        padding: 4px 6px;
+      }
+
+      .actions {
+        display: grid;
+        gap: 8px;
+        background: #ffffff;
+        padding: 10px 14px 14px;
+      }
+
+      .primary-button {
+        width: 100%;
+        min-height: 39px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0 14px;
+      }
+
+      .primary-button {
+        border: 0;
+        background: #111111;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+
+      .primary-button:hover {
+        background: #242424;
+      }
+
+      .primary-button:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+
+      .curate-icons-workspace {
+        display: grid;
+        min-height: 430px;
+        align-items: start;
+        justify-items: center;
+        padding: 22px 14px 18px;
+      }
+
+      .curate-icons-card {
+        display: grid;
+        justify-items: stretch;
+        gap: 12px;
+        width: 100%;
+        max-width: 292px;
+        border: 1px solid #e7e7e7;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 100%);
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        padding: 18px;
+        text-align: left;
+      }
+
+      .curate-icons-master-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+      }
+
+      .curate-icons-illustration {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid #e3e3e3;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #333333;
+        box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+      }
+
+      .curate-icons-illustration svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .curate-icons-title {
+        color: #111111;
+        font-size: 15px;
+        font-weight: 850;
+        line-height: 1.2;
+      }
+
+      .curate-icons-master-name {
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+      }
+
+      .curate-icons-master-count {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 750;
+        line-height: 1.3;
+      }
+
+      .curate-icons-divider {
+        height: 1px;
+        background: #e7e7e7;
+      }
+
+      .curate-icons-search {
+        width: 100%;
+        min-height: 34px;
+        border: 1px solid #e1e1e1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #333333;
+        font-size: 12px;
+        font-weight: 650;
+        outline: 0;
+        padding: 0 10px;
+      }
+
+      .curate-icons-search::placeholder {
+        color: #9a9a9a;
+      }
+
+      .curate-icons-description {
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .curate-icons-empty {
+        color: #666666;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .curate-icons-summary {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .curate-icons-summary[hidden],
+      .curate-icons-categories[hidden],
+      .library-settings-section[hidden],
+      .curate-icons-empty[hidden] {
+        display: none;
+      }
+
+      .curate-icons-summary-label,
+      .curate-icons-categories-title {
+        color: #888888;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .curate-icons-frame-name {
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+      }
+
+      .curate-icons-count {
+        color: #555555;
+        font-size: 12px;
+        font-weight: 750;
+        line-height: 1.3;
+      }
+
+      .curate-icons-categories {
+        display: grid;
+        gap: 9px;
+        width: 100%;
+        padding-top: 3px;
+        text-align: left;
+      }
+
+      .curate-icons-category-list {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .curate-icons-category {
+        display: grid;
+        gap: 6px;
+      }
+
+      .curate-icons-category-summary {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 7px;
+        color: #333333;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 850;
+        line-height: 1.25;
+        list-style: none;
+      }
+
+      .curate-icons-category-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .curate-icons-category-toggle {
+        color: #555555;
+        font-size: 10px;
+        transform: rotate(-90deg);
+        transition: transform 160ms ease;
+      }
+
+      .curate-icons-category[open] .curate-icons-category-toggle {
+        transform: rotate(0deg);
+      }
+
+      .curate-icons-category-count {
+        color: #777777;
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .curate-icons-checkbox {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: #111111;
+      }
+
+      .curate-icons-name-list {
+        display: grid;
+        gap: 5px;
+        margin: 0;
+        padding: 2px 0 0 26px;
+      }
+
+      .curate-icons-name-item {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 7px;
+        min-height: 20px;
+        color: #555555;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .curate-icons-name-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .curate-icons-status {
+        border-radius: 999px;
+        background: #f0f0f0;
+        color: #444444;
+        font-size: 11px;
+        font-weight: 850;
+        line-height: 1.2;
+        padding: 8px 11px;
+      }
+
+      .curate-icons-status[data-status="success"] {
+        background: #ecfdf5;
+        color: #047857;
+      }
+
+      .curate-icons-status[data-status="error"] {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+
+      .curate-icons-primary {
+        margin-top: 4px;
+      }
+
+      .status-message {
+        min-height: 16px;
+        color: #6b7280;
+        font-size: 11px;
+        line-height: 1.4;
+        text-align: center;
+      }
+
+      .status-message[data-status="success"] {
+        color: #047857;
+      }
+
+      .status-message[data-status="error"] {
+        color: #b91c1c;
+      }
+
+      .main-navigation {
+        gap: 2px;
+        margin-top: 6px;
+        border-color: #dedede;
+        border-radius: 8px;
+        background: #f4f4f4;
+        padding: 3px;
+      }
+
+      .main-navigation-tab {
+        min-height: 32px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .curate-icons-workspace {
+        min-height: 0;
+        padding: 0 16px 0;
+      }
+
+      .curate-icons-card {
+        width: 100%;
+        max-width: none;
+        gap: 12px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .curate-icons-master-card {
+        display: grid;
+        gap: 12px;
+        border: 1px solid #dddddd;
+        border-radius: 9px;
+        background: #f5f5f5;
+        padding: 13px;
+      }
+
+      .curate-icons-title {
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.2;
+      }
+
+      .curate-icons-empty {
+        color: #777777;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .curate-icons-summary {
+        gap: 12px;
+      }
+
+      .curate-icons-master-header {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .curate-icons-illustration {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #333333;
+        box-shadow: none;
+      }
+
+      .curate-icons-illustration svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .curate-icons-master-copy {
+        min-width: 0;
+      }
+
+      .curate-icons-master-name {
+        overflow: hidden;
+        color: #111111;
+        font-size: 13px;
+        font-weight: 850;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .curate-icons-master-count {
+        color: #8a8a8a;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.35;
+      }
+
+      .curate-icons-master-arrow {
+        color: #a4a4a4;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .curate-icons-search-wrap {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        border: 1px solid #dedede;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #9b9b9b;
+        padding: 0 10px;
+      }
+
+      .curate-icons-search-wrap svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .curate-icons-search {
+        min-height: 32px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+      }
+
+      .curate-icons-categories {
+        gap: 10px;
+        padding-top: 0;
+      }
+
+      .curate-icons-categories-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 30px;
+      }
+
+      .curate-icons-categories-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .curate-icons-categories-icon {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border-radius: 5px;
+        background: #111111;
+        color: #ffffff;
+        flex: 0 0 auto;
+      }
+
+      .curate-icons-categories-icon svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .curate-icons-categories-title {
+        overflow: hidden;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 850;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+      }
+
+      .curate-icons-category-total {
+        display: inline-grid;
+        min-width: 24px;
+        height: 18px;
+        place-items: center;
+        border-radius: 999px;
+        background: #111111;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 850;
+        line-height: 1;
+        padding: 0 7px;
+      }
+
+      .curate-icons-category-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 0 0 auto;
+      }
+
+      .curate-icons-category-actions button {
+        border: 0;
+        background: transparent;
+        color: #9a9a9a;
+        cursor: pointer;
+        font-size: 10px;
+        font-weight: 750;
+        padding: 0;
+      }
+
+      .curate-icons-category-actions button:hover,
+      .curate-icons-category-actions button[aria-pressed="true"] {
+        color: #2563eb;
+      }
+
+      .curate-icons-collapse-button {
+        display: grid !important;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid #dddddd !important;
+        border-radius: 6px;
+        background: #ffffff !important;
+      }
+
+      .curate-icons-collapse-button span,
+      .curate-icons-category-toggle {
+        display: grid;
+        width: 22px;
+        height: 22px;
+        place-items: center;
+        border: 1px solid #dddddd;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #777777;
+        transform: none !important;
+      }
+
+      .curate-icons-collapse-button span::before,
+      .curate-icons-category-toggle::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-right: 1.7px solid currentColor;
+        border-bottom: 1.7px solid currentColor;
+        transform: translateY(-1px) rotate(45deg);
+      }
+
+      .curate-icons-collapse-button[aria-expanded="true"] span::before,
+      .curate-icons-category[open] .curate-icons-category-toggle::before {
+        transform: translateY(2px) rotate(225deg);
+      }
+
+      .curate-icons-category-list {
+        gap: 8px;
+      }
+
+      .curate-icons-category {
+        gap: 6px;
+      }
+
+      .curate-icons-category-summary {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        min-height: 38px;
+        gap: 10px;
+        border-radius: 8px;
+        background: #f3f3f3;
+        color: #111111;
+        font-size: 12px;
+        font-weight: 850;
+        padding: 0 10px;
+      }
+
+      .curate-icons-category-summary:hover {
+        background: #eeeeee;
+      }
+
+      .curate-icons-category-count {
+        display: inline-grid;
+        min-width: 24px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid #dddddd;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #9a9a9a;
+        font-size: 11px;
+        font-weight: 750;
+        padding: 0 7px;
+      }
+
+      .curate-icons-checkbox {
+        position: relative;
+        width: 14px;
+        height: 14px;
+        appearance: none;
+        border: 1px solid #111111;
+        border-radius: 3px;
+        background: #111111;
+        accent-color: #111111;
+      }
+
+      .curate-icons-checkbox::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 4px;
+        width: 4px;
+        height: 7px;
+        border-right: 1.5px solid #ffffff;
+        border-bottom: 1.5px solid #ffffff;
+        opacity: 0;
+        transform: rotate(45deg);
+      }
+
+      .curate-icons-checkbox:checked::after {
+        opacity: 1;
+      }
+
+      .curate-icons-checkbox:not(:checked) {
+        background: #ffffff;
+        border-color: #cfcfcf;
+      }
+
+      .curate-icons-name-list {
+        gap: 6px;
+        padding: 2px 0 0 46px;
+      }
+
+      .curate-icons-name-item {
+        min-height: 28px;
+        border-radius: 7px;
+        background: #fafafa;
+        padding: 0 8px;
+      }
+
+      .curate-icons-footer {
+        display: grid;
+        gap: 11px;
+        border-top: 1px solid #e9e9e9;
+        margin: 2px -16px 0;
+        padding: 13px 16px 14px;
+      }
+
+      .curate-icons-status {
+        border-radius: 0;
+        background: transparent;
+        color: #333333;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 0;
+        text-align: left;
+      }
+
+      .curate-icons-status[data-status="success"] {
+        background: transparent;
+      }
+
+      .curate-icons-status[data-status="error"] {
+        background: transparent;
+      }
+
+      .curate-icons-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-top: 0;
+      }
+
+      .generate-library-icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+      }
+      .header {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        padding: 16px 14px 12px;
+      }
+
+      .header p:not(.eyebrow) {
+        color: #a0a0a0;
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .close-button {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border: 1px solid #e4e4e4;
+        border-radius: 7px;
+        background: #f8f8f8;
+        color: #b4b4b4;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .close-button:hover {
+        background: #eeeeee;
+        color: #777777;
+      }
+
+      .curate-icons-category-list[hidden] {
+        display: none;
+      }
+
+      .library-settings-section {
+        padding: 8px 0 0;
+      }
+
+      .library-settings-section .settings-card {
+        gap: 14px;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .progress-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: var(--progress-backdrop);
+        backdrop-filter: blur(6px);
+      }
+
+      .progress-overlay[hidden] {
+        display: none;
+      }
+
+      .progress-dialog {
+        display: grid;
+        gap: 16px;
+        width: min(300px, 100%);
+        border: 1px solid var(--progress-border);
+        border-radius: 14px;
+        background: var(--progress-surface);
+        box-shadow: 0 22px 56px rgba(15, 23, 42, 0.24);
+        padding: 20px;
+      }
+
+      .progress-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .progress-title {
+        color: var(--progress-title);
+        font-size: 16px;
+        font-weight: 750;
+        line-height: 1.35;
+      }
+
+      .progress-close-button {
+        display: grid;
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid var(--progress-border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--progress-text);
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        padding: 0;
+      }
+
+      .progress-close-button:hover {
+        background: rgba(148, 163, 184, 0.14);
+      }
+
+      .progress-close-button[hidden] {
+        display: none;
+      }
+
+      .progress-meta {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .progress-counter,
+      .progress-percent,
+      .progress-status {
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .progress-counter {
+        color: var(--progress-text);
+        font-weight: 650;
+      }
+
+      .progress-percent {
+        color: var(--progress-title);
+        font-weight: 750;
+        text-align: right;
+      }
+
+      .progress-track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--progress-track);
+      }
+
+      .progress-fill {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(
+          90deg,
+          var(--progress-fill-start),
+          var(--progress-fill-end)
+        );
+        transition: width 180ms ease;
+      }
+
+      .progress-status {
+        min-height: 18px;
+        color: var(--progress-muted);
+      }
+
+      .progress-overlay[data-state="success"] .progress-title,
+      .progress-overlay[data-state="success"] .progress-status,
+      .progress-overlay[data-state="success"] .progress-percent {
+        color: var(--progress-success);
+      }
+
+      .progress-overlay[data-state="success"] .progress-fill {
+        background: var(--progress-success);
+      }
+
+      .progress-overlay[data-state="error"] .progress-title,
+      .progress-overlay[data-state="error"] .progress-status {
+        color: var(--progress-error);
+      }
+
+      .progress-overlay[data-state="error"] .progress-fill {
+        background: var(--progress-error);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="content" aria-labelledby="plugin-title">
+        <header class="header">
+          <h1 id="plugin-title">NameIt</h1>
+          <p>Generate clean icon documentation pages automatically.</p>
+          <nav
+            class="main-navigation"
+            role="tablist"
+            aria-label="Feature workspaces"
+          >
+            <button
+              id="documentation-workspace-tab"
+              class="main-navigation-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="documentation-workspace"
+              data-workspace-tab="documentation"
+            >
+              Documentation
+            </button>
+            <button
+              id="curate-icons-workspace-tab"
+              class="main-navigation-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="curate-icons-workspace"
+              tabindex="-1"
+              data-workspace-tab="curate-icons"
+            >
+              Curate Icons
+            </button>
+          </nav>
+          <button
+            id="close-plugin-button"
+            class="close-button"
+            type="button"
+            aria-label="Close plugin"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="workspace-stack">
+          <section
+            id="documentation-workspace"
+            class="workspace documentation-workspace"
+            role="tabpanel"
+            aria-labelledby="documentation-workspace-tab"
+            aria-hidden="false"
+          >
+            <section class="preview-section" aria-labelledby="preview-title">
+              <div class="preview-heading">
+                <h3 id="preview-title" class="section-title">Preview</h3>
+                <p id="selected-summary" class="selected-summary">
+                  No Icons Selected
+                </p>
+              </div>
+              <div class="preview-shell">
+                <div
+                  id="preview-grid"
+                  class="preview-grid"
+                  aria-label="Documentation preview sample"
+                ></div>
+                <div
+                  id="selected-icons-list"
+                  class="selected-icons-list"
+                  aria-label="Selected icons"
+                ></div>
+              </div>
+            </section>
+
+            <section class="settings-section" aria-labelledby="settings-title">
+              <h3 id="settings-title" class="section-title">Settings</h3>
+              <div class="settings-card">
+                <div class="control-row">
+                  <span id="font-size-label" class="control-label"
+                    >Text Size</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="font-size-label"
+                  >
+                    <button
+                      id="font-size-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease text size"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="font-size-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="12"
+                      aria-label="Text size value"
+                    />
+                    <button
+                      id="font-size-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase text size"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="font-weight-label" class="control-label"
+                    >Font Weight</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="font-weight-label"
+                  >
+                    <button
+                      id="font-weight-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease font weight"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="font-weight-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="600"
+                      aria-label="Font weight value"
+                    />
+                    <button
+                      id="font-weight-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase font weight"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="vertical-gap-label" class="control-label"
+                    >Vertical Gap</span
+                  >
+                  <div
+                    class="stepper"
+                    role="group"
+                    aria-labelledby="vertical-gap-label"
+                  >
+                    <button
+                      id="vertical-gap-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease vertical gap"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="vertical-gap-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="8"
+                      aria-label="Vertical gap value"
+                    />
+                    <button
+                      id="vertical-gap-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase vertical gap"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <span id="stroke-width-label" class="control-label"
+                    >Stroke Width</span
+                  >
+                  <div
+                    class="stepper stroke-stepper"
+                    role="group"
+                    aria-labelledby="stroke-width-label"
+                  >
+                    <button
+                      id="stroke-width-decrement"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Decrease stroke width"
+                    >
+                      -
+                    </button>
+                    <input
+                      id="stroke-width-value"
+                      class="stepper-value stepper-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="2"
+                      aria-label="Stroke width value"
+                    />
+                    <button
+                      id="stroke-width-increment"
+                      class="stepper-button"
+                      type="button"
+                      aria-label="Increase stroke width"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div class="divider" aria-hidden="true"></div>
+
+                <div class="control-row">
+                  <label for="text-color-input">Text Color</label>
+                  <div class="color-control">
+                    <input
+                      id="text-color-input"
+                      class="color-input"
+                      type="color"
+                      value="#676767"
+                    />
+                    <span id="text-color-value" class="color-value"
+                      >#676767</span
+                    >
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <label for="svg-icon-color-input">Icon Color</label>
+                  <div class="color-control">
+                    <input
+                      id="svg-icon-color-input"
+                      class="color-input"
+                      type="color"
+                      value="#333333"
+                    />
+                    <span id="svg-icon-color-value" class="color-value"
+                      >#333333</span
+                    >
+                  </div>
+                </div>
+
+                <div class="divider" aria-hidden="true"></div>
+
+                <div class="organization-control">
+                  <label
+                    class="checkbox-row"
+                    for="smart-stroke-optimization-input"
+                  >
+                    <input
+                      id="smart-stroke-optimization-input"
+                      data-smart-stroke-optimization-input
+                      type="checkbox"
+                    />
+                    <span class="checkbox-text">
+                      <span class="checkbox-title"
+                        >&#10024; Smart Stroke Optimization (Beta)</span
+                      >
+                      <span class="checkbox-help"
+                        >Automatically analyzes icon complexity and prepares
+                        optimized stroke recommendations for a more visually
+                        balanced icon library. Recommended for medium and large
+                        icon collections.</span
+                      >
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <div class="actions documentation-actions">
+              <button
+                id="generate-documentation-button"
+                class="primary-button"
+                type="button"
+              >
+                Generate Documentation
+              </button>
+              <p
+                id="status-message"
+                class="status-message"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+          </section>
+
+          <section
+            id="curate-icons-workspace"
+            class="workspace curate-icons-workspace"
+            role="tabpanel"
+            aria-labelledby="curate-icons-workspace-tab"
+            aria-hidden="true"
+            hidden
+          >
+            <article class="curate-icons-card">
+              <section
+                class="curate-icons-master-card"
+                aria-labelledby="curate-icons-master-title"
+              >
+                <h2 id="curate-icons-master-title" class="curate-icons-title">
+                  Master Library
+                </h2>
+                <p id="curate-icons-empty" class="curate-icons-empty">
+                  Select your master icon frame to begin.
+                </p>
+                <div
+                  id="curate-icons-summary"
+                  class="curate-icons-summary"
+                  hidden
+                >
+                  <div class="curate-icons-master-header">
+                    <div class="curate-icons-illustration" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="m12 3.5 7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5L12 3.5Z"
+                        />
+                      </svg>
+                    </div>
+                    <div class="curate-icons-master-copy">
+                      <p
+                        id="curate-icons-frame-name"
+                        class="curate-icons-master-name"
+                      ></p>
+                      <p
+                        id="curate-icons-count"
+                        class="curate-icons-master-count"
+                      ></p>
+                    </div>
+                    <span class="curate-icons-master-arrow" aria-hidden="true"
+                      >&rarr;</span
+                    >
+                  </div>
+                  <label
+                    class="curate-icons-search-wrap"
+                    for="curate-icons-search"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r="5.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="m15.25 15.25 3.25 3.25"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                    <input
+                      id="curate-icons-search"
+                      class="curate-icons-search"
+                      type="search"
+                      placeholder="Search icons..."
+                      aria-label="Search icons"
+                    />
+                  </label>
+                </div>
+              </section>
+              <section
+                id="curate-icons-categories"
+                class="curate-icons-categories"
+                aria-labelledby="curate-icons-categories-title"
+                hidden
+              >
+                <div class="curate-icons-categories-header">
+                  <div class="curate-icons-categories-heading">
+                    <span
+                      class="curate-icons-categories-icon"
+                      aria-hidden="true"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M7 8h10M7 12h10M7 16h6"
+                          stroke="currentColor"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <h3
+                      id="curate-icons-categories-title"
+                      class="curate-icons-categories-title"
+                    >
+                      Available Categories
+                    </h3>
+                    <span
+                      id="curate-icons-category-count-badge"
+                      class="curate-icons-category-total"
+                      >0</span
+                    >
+                  </div>
+                  <div class="curate-icons-category-actions">
+                    <button
+                      id="curate-icons-select-all"
+                      type="button"
+                      aria-pressed="false"
+                    >
+                      All
+                    </button>
+                    <button
+                      id="curate-icons-select-none"
+                      type="button"
+                      aria-pressed="false"
+                    >
+                      None
+                    </button>
+                    <button
+                      id="curate-icons-toggle-categories"
+                      class="curate-icons-collapse-button"
+                      type="button"
+                      aria-label="Toggle categories"
+                      aria-expanded="false"
+                    >
+                      <span aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  id="curate-icons-category-list"
+                  class="curate-icons-category-list"
+                ></div>
+              </section>
+
+              <section
+                id="library-settings-section"
+                class="settings-section library-settings-section"
+                aria-labelledby="library-settings-title"
+                hidden
+              >
+                <h3 id="library-settings-title" class="section-title">
+                  Library Settings
+                </h3>
+                <div class="organization-control">
+                  <label
+                    class="checkbox-row"
+                    for="curate-smart-stroke-optimization-input"
+                  >
+                    <input
+                      id="curate-smart-stroke-optimization-input"
+                      data-smart-stroke-optimization-input
+                      type="checkbox"
+                    />
+                    <span class="checkbox-text">
+                      <span class="checkbox-title"
+                        >&#10024; Smart Stroke Optimization (Beta)</span
+                      >
+                      <span class="checkbox-help"
+                        >Automatically analyzes icon complexity and prepares
+                        optimized stroke recommendations for a more visually
+                        balanced icon library. Recommended for medium and large
+                        icon collections.</span
+                      >
+                    </span>
+                  </label>
+                </div>
+                <div id="library-settings-card" class="settings-card"></div>
+              </section>
+
+              <div class="curate-icons-footer">
+                <p id="curate-icons-status" class="curate-icons-status">
+                  Select icons to generate a library.
+                </p>
+                <button
+                  id="generate-library-button"
+                  class="primary-button curate-icons-primary"
+                  type="button"
+                  disabled
+                >
+                  <svg
+                    class="generate-library-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 6.5h9.5A3.5 3.5 0 0 1 18 10v7.5H8.5A3.5 3.5 0 0 0 5 21V6.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M8.5 4H18a1 1 0 0 1 1 1v12.5M8 9h6M8 12h5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Generate Library</span>
+                </button>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <div
+        id="progress-overlay"
+        class="progress-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="progress-title"
+        aria-describedby="progress-status"
+        aria-hidden="true"
+        hidden
+      >
+        <section class="progress-dialog">
+          <div class="progress-heading">
+            <h2 id="progress-title" class="progress-title">
+              Generating Icons...
+            </h2>
+            <button
+              id="progress-close-button"
+              class="progress-close-button"
+              type="button"
+              aria-label="Close generation progress"
+              hidden
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="progress-meta">
+            <span id="progress-counter" class="progress-counter"
+              >0 / 0 Icons Generated</span
+            >
+            <span id="progress-percent" class="progress-percent">0%</span>
+          </div>
+
+          <div
+            id="progress-bar"
+            class="progress-track"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="progress-bar-fill" class="progress-fill"></span>
+          </div>
+
+          <p id="progress-status" class="progress-status">Preparing...</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./ui.ts"></script>
+  </body>
+</html>
