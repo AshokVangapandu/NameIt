@@ -131,6 +131,7 @@ type UiToPluginMessage =
       type: "generate-curated-library";
       categories: CuratedLibraryCategorySelection[];
       settings: LibrarySettings;
+      smartStrokeOptimization: boolean;
     };
 
 type IconsSelectionMessage = {
@@ -307,6 +308,7 @@ function isUiToPluginMessage(message: unknown): message is UiToPluginMessage {
   if (message.type === "generate-curated-library") {
     return (
       isLibrarySettings(message.settings) &&
+      typeof message.smartStrokeOptimization === "boolean" &&
       Array.isArray(message.categories) &&
       message.categories.every(
         (category) =>
@@ -2296,6 +2298,7 @@ async function createCuratedCategorySection(
 async function generateCuratedLibrary(
   categories: readonly CuratedLibraryCategorySelection[],
   settings: LibrarySettings,
+  smartStrokeOptimization: boolean,
 ): Promise<void> {
   const normalizedSettings = normalizeLibrarySettings(settings);
   const selectedCategories = categories.filter(
@@ -2346,7 +2349,7 @@ async function generateCuratedLibrary(
     const strokeSettings: PluginSettings = {
       ...currentSettings,
       strokeWidth: normalizedSettings.strokeWidth,
-      smartStrokeOptimization: currentSettings.smartStrokeOptimization,
+      smartStrokeOptimization,
     };
     const strokeAnalysisResults = await sendSmartStrokeOptimizationResults(
       selectedIcons,
@@ -2529,7 +2532,11 @@ async function handleUiMessage(message: UiToPluginMessage): Promise<void> {
   }
 
   if (message.type === "generate-curated-library") {
-    await generateCuratedLibrary(message.categories, message.settings);
+    await generateCuratedLibrary(
+      message.categories,
+      message.settings,
+      message.smartStrokeOptimization,
+    );
     return;
   }
 

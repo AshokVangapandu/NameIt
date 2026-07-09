@@ -198,6 +198,7 @@ type UiToPluginMessage =
       type: "generate-curated-library";
       categories: CuratedLibraryCategorySelection[];
       settings: LibrarySettings;
+      smartStrokeOptimization: boolean;
     }
   | {
       type: "close-plugin";
@@ -2438,11 +2439,13 @@ generateLibraryButton?.addEventListener("click", () => {
 
   openProgressOverlay(getSelectedCurateIconCount());
   setCurateIconsStatus("Generating icon library...");
+  currentSettings = getPluginSettingsFromUi();
 
   postPluginMessage({
     type: "generate-curated-library",
     categories: selectedCategories,
     settings: currentLibrarySettings,
+    smartStrokeOptimization: currentSettings.smartStrokeOptimization,
   });
 });
 
